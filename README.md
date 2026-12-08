@@ -21,4 +21,4 @@ pnpm mutate
 git diff --check origin/main...HEAD
 ```
 
-Vitest comprueba datos sintéticos. El TSR es la proporción de pruebas aprobadas sobre el total registrado y debe llegar al 100 %. La cobertura mínima por archivo de producción en `packages/conversation/src` es del 100 % en líneas, sentencias, funciones y ramas. Stryker muta ese mismo directorio con un umbral del 90 %. Los resultados quedan en los logs de GitHub Actions y, al ejecutar los comandos, en `coverage/` y `reports/mutation/`.
+Vitest comprueba datos sintéticos. El TSR es la proporción de pruebas aprobadas sobre las ejecutadas (aprobadas y fallidas) y debe llegar al 100 %. Se exige al menos una prueba ejecutada y cero pruebas sin ejecutar, incluidas las omitidas y pendientes. La cobertura mínima por archivo de producción en `packages/conversation/src` es del 100 % en líneas, sentencias, funciones y ramas. Stryker muta ese mismo directorio con un umbral del 90 %. Los resultados quedan en los logs de GitHub Actions y, al ejecutar los comandos, en `coverage/` y `reports/mutation/`.

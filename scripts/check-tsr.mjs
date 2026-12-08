@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 
-const { numPassedTests, numTotalTests } = JSON.parse(readFileSync('coverage/tests.json', 'utf8'));
-const passed = numTotalTests > 0 && numPassedTests === numTotalTests;
-console.log(`TSR: ${numPassedTests}/${numTotalTests} (${numTotalTests ? 100 * numPassedTests / numTotalTests : 0}%)`);
-if (!passed) process.exitCode = 1;
+const { numPassedTests, numFailedTests, numPendingTests, numTodoTests, numTotalTests } =
+  JSON.parse(readFileSync('coverage/tests.json', 'utf8'));
+const executed = numPassedTests + numFailedTests;
+const unexecuted = numTotalTests - executed;
+const rate = executed > 0 ? `${100 * numPassedTests / executed}%` : 'no aplicable';
+
+console.log(`TSR: ${numPassedTests}/${executed} (${rate})`);
+console.log(`Sin ejecutar: ${unexecuted} (omitidas: ${numPendingTests}, pendientes: ${numTodoTests})`);
+if (executed === 0 || numFailedTests !== 0 || unexecuted !== 0 || numPendingTests !== 0 || numTodoTests !== 0) {
+  process.exitCode = 1;
+}
