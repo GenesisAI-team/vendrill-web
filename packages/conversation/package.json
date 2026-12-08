@@ -1,0 +1,6 @@
+{
+  "name": "@vendrill/conversation",
+  "private": true,
+  "type": "module",
+  "exports": "./src/elapsed-duration.ts"
+}

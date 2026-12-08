@@ -1,0 +1,7 @@
+{
+  "mutate": ["packages/conversation/src/**/*.ts"],
+  "testRunner": "vitest",
+  "packageManager": "pnpm",
+  "reporters": ["clear-text", "json"],
+  "thresholds": { "high": 100, "low": 90, "break": 90 }
+}

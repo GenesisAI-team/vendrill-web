@@ -1,0 +1,20 @@
+{
+  "name": "vendrill-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": { "node": "24.22.3", "pnpm": "10.28.2" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=coverage/tests.json && node scripts/check-tsr.mjs",
+    "mutate": "stryker run"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "9.6.1",
+    "@stryker-mutator/vitest-runner": "9.6.1",
+    "@types/node": "24.10.1",
+    "@vitest/coverage-v8": "4.1.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.0"
+  }
+}
