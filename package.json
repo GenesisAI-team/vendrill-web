@@ -7,7 +7,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=coverage/tests.json && node scripts/check-tsr.mjs",
-    "mutate": "stryker run"
+    "mutate": "stryker run",
+    "check": "pnpm typecheck && pnpm test",
+    "verify": "pnpm check && pnpm mutate"
   },
   "devDependencies": {
     "@stryker-mutator/core": "9.6.1",
