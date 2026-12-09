@@ -3,20 +3,29 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.2",
-  "engines": { "node": "24.22.3", "pnpm": "10.28.2" },
+  "engines": {
+    "node": "24.22.3",
+    "pnpm": "10.28.2"
+  },
   "scripts": {
+    "lint": "eslint \"packages/**/*.{js,mjs,cjs,ts,mts,cts}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts}\" --max-warnings 0",
+    "format:check": "prettier --check \"packages/**/*.{js,mjs,cjs,ts,mts,cts,json,yml,yaml}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts,json}\" \"tsconfig*.json\" .prettierrc.json package.json pnpm-workspace.yaml \".github/workflows/*.{yml,yaml}\" README.md \"docs/**/*.md\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=coverage/tests.json && node scripts/check-tsr.mjs",
     "mutate": "stryker run",
     "check": "pnpm typecheck && pnpm test",
-    "verify": "pnpm check && pnpm mutate"
+    "verify": "pnpm lint && pnpm format:check && pnpm check && pnpm mutate"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@stryker-mutator/core": "9.6.1",
     "@stryker-mutator/vitest-runner": "9.6.1",
     "@types/node": "24.10.1",
     "@vitest/coverage-v8": "4.1.0",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
     "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
     "vitest": "4.1.0"
   }
 }

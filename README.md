@@ -26,12 +26,18 @@ Vuelve a comprobar la ruta del ejecutable y confirma con `pnpm --version` que de
 
 ```sh
 pnpm install
+pnpm lint
+pnpm format:check
 pnpm typecheck
 pnpm test
 pnpm mutate
 ```
 
-Usa `pnpm check` para ejecutar typecheck y tests con cobertura y TSR. Usa `pnpm verify` para ejecutar esos controles y después mutación. En un checkout limpio usa `pnpm install --frozen-lockfile` para exigir el lockfile versionado. Antes de la revisión, comprueba el diff con `git diff --check origin/main...HEAD`.
+Usa `pnpm verify` para ejecutar lint, formato, typecheck, tests con cobertura y TSR, y mutación. `pnpm check` ejecuta typecheck y tests con cobertura y TSR. En un checkout limpio usa `pnpm install --frozen-lockfile` para exigir el lockfile versionado. Antes de la revisión, comprueba el diff con `git diff --check origin/main...HEAD`.
+
+`pnpm lint` aplica las reglas recomendadas de ESLint y typescript-eslint al código JS/TS de `packages/`, `scripts/` y la configuración ejecutable de la raíz. Falla también si hay avisos. `pnpm format:check` comprueba con Prettier esos archivos y la configuración JSON/YAML seleccionada, los workflows, este README y Markdown en `docs/`. Ambos controles comprueban sin modificar archivos.
+
+Se excluyen las dependencias, la cobertura, los informes de mutación y las salidas `build/`, `dist/` y `.stryker-tmp/`. Prettier omite también `pnpm-lock.yaml`, que genera pnpm y valida la instalación congelada. Al añadir nuevos tipos de archivo o directorios fuera de los patrones, revisa el alcance de los scripts. Si falla el formato, puedes ejecutar `pnpm exec prettier --write <archivo>` y revisar el diff antes de repetir la comprobación.
 
 ## Codex Cloud y GitHub Actions
 
