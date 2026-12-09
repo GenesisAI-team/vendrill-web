@@ -8,17 +8,42 @@ Simulador de llamadas comerciales. Este primer módulo de H2 calcula la métrica
 
 La duración incluye los silencios. La duración útil, el tiempo de habla, la puntuación y el coste son métricas independientes. El cálculo puro carece de reloj, E/S y dependencias de runtime. Los contratos externos, la integración y las pruebas E2E no aplican a este corte. H2 incorporará Sentry en el primer runtime instrumentable.
 
-## Verificación
+## Preparación local
 
-Con Node 24.22.3 (también en `.node-version`), desde la raíz de un checkout limpio:
+Usa pnpm como único gestor y conserva `pnpm-lock.yaml` como único lockfile. Desde la raíz del repositorio, comprueba que `node --version` devuelve `v24.22.3` (según `.node-version`) y que `corepack --version` funciona. Corepack selecciona pnpm 10.28.2 mediante `packageManager` en `package.json`.
+
+Antes de habilitar pnpm, comprueba qué ejecutable resolverá la terminal con `command -v pnpm` (en PowerShell, `Get-Command pnpm -All`). La habilitación puede reemplazar shims junto a Corepack y otra instalación anterior en el PATH puede tener precedencia. Si falta Corepack, registra el bloqueo y solicita un entorno con la versión fijada de Node y Corepack disponible. Si hay un conflicto, revisa las rutas con el responsable del entorno antes de cambiar los shims o el PATH.
+
+Cuando sea necesario, habilita los shims manualmente una sola vez:
 
 ```sh
-npm install --global pnpm@10.28.2
-pnpm install --frozen-lockfile
+corepack enable pnpm
+```
+
+Vuelve a comprobar la ruta del ejecutable y confirma con `pnpm --version` que devuelve `10.28.2`. Si la ruta apunta a otra instalación, la versión difiere o faltan permisos, detente y comunica las rutas, las versiones y el error. Evita elevar privilegios o instalar herramientas globales.
+
+## Desarrollo y verificación
+
+```sh
+pnpm install
 pnpm typecheck
 pnpm test
 pnpm mutate
-git diff --check origin/main...HEAD
 ```
+
+Usa `pnpm check` para ejecutar typecheck y tests con cobertura y TSR. Usa `pnpm verify` para ejecutar esos controles y después mutación. En un checkout limpio usa `pnpm install --frozen-lockfile` para exigir el lockfile versionado. Antes de la revisión, comprueba el diff con `git diff --check origin/main...HEAD`.
+
+## Codex Cloud y GitHub Actions
+
+En un entorno aislado de Codex Cloud, realiza primero las comprobaciones locales de Node, Corepack y resolución del ejecutable. Habilita los shims como paso explícito de preparación y verifica la versión antes de instalar:
+
+```sh
+corepack enable pnpm
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm verify
+```
+
+En GitHub Actions, `actions/setup-node` carga `.node-version` y `pnpm/action-setup` lee `packageManager`. El workflow ejecuta la instalación congelada y `pnpm verify`.
 
 Vitest comprueba datos sintéticos. El TSR es la proporción de pruebas aprobadas sobre las ejecutadas (aprobadas y fallidas) y debe llegar al 100 %. Se exige al menos una prueba ejecutada y cero pruebas sin ejecutar, incluidas las omitidas y pendientes. La cobertura mínima por archivo de producción en `packages/conversation/src` es del 100 % en líneas, sentencias, funciones y ramas. Stryker muta ese mismo directorio con un umbral del 90 %. Los resultados quedan en los logs de GitHub Actions y, al ejecutar los comandos, en `coverage/` y `reports/mutation/`.
