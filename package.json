@@ -11,10 +11,12 @@
     "lint": "eslint \"packages/**/*.{js,mjs,cjs,ts,mts,cts}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts}\" --max-warnings 0",
     "format:check": "prettier --check \"packages/**/*.{js,mjs,cjs,ts,mts,cts,json,yml,yaml}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts,json}\" \"tsconfig*.json\" .prettierrc.json package.json pnpm-workspace.yaml \".github/workflows/*.{yml,yaml}\" README.md \"docs/**/*.md\"",
     "typecheck": "tsc --noEmit",
+    "build": "pnpm --filter @vendrill/conversation --fail-if-no-match run build",
+    "smoke:conversation": "node --no-strip-types packages/conversation/smoke.mjs",
     "test": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=coverage/tests.json && node scripts/check-tsr.mjs",
     "mutate": "stryker run",
     "check": "pnpm typecheck && pnpm test",
-    "verify": "pnpm lint && pnpm format:check && pnpm check && pnpm mutate"
+    "verify": "pnpm lint && pnpm format:check && pnpm check && pnpm build && pnpm smoke:conversation && pnpm mutate"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
