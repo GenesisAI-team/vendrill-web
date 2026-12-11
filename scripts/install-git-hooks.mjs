@@ -1,4 +1,5 @@
 import { lstatSync } from 'node:fs';
+import process from 'node:process';
 
 if (
   (process.env.CI && process.env.CI !== 'false') ||

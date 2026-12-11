@@ -8,7 +8,7 @@
     "pnpm": "10.28.2"
   },
   "scripts": {
-    "prepare": "node .husky/install.mjs",
+    "prepare": "node scripts/install-git-hooks.mjs",
     "lint": "eslint \"packages/**/*.{js,mjs,cjs,ts,mts,cts}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts}\" --max-warnings 0",
     "format:check": "prettier --check \"packages/**/*.{js,mjs,cjs,ts,mts,cts,json,yml,yaml}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts,json}\" \"tsconfig*.json\" .prettierrc.json package.json pnpm-workspace.yaml \".github/workflows/*.{yml,yaml}\" README.md \"docs/**/*.md\"",
     "typecheck": "tsc --noEmit",
