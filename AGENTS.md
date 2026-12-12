@@ -6,7 +6,7 @@ Antes de tocar el código, lee esta guía, el README, la issue asignada y sus de
 
 - `packages/conversation` contiene el cálculo puro de duración transcurrida y sus pruebas. El [README](README.md) describe su contrato.
 - `pnpm-workspace.yaml` y `pnpm-lock.yaml` definen el workspace y su único lockfile. `tsconfig.json`, Vitest y Stryker configuran TypeScript estricto y los controles del módulo. Los scripts de [package.json](package.json) y el [workflow de verificación](.github/workflows/verify.yml) indican qué se ejecuta en cada revisión.
-- La base cubre un primer módulo y sus controles. Comprueba en `main` si ya existen build, runtime y Sentry, y consulta los scripts del checkout para saber si la verificación incluye lint o formato. Sentry está previsto para el primer runtime instrumentable.
+- `pnpm build` genera el JavaScript ESM y las declaraciones de `packages/conversation`. El smoke verifica su export compilado desde Node. Sentry está previsto para el primer runtime instrumentable.
 
 ## Límites de arquitectura
 
@@ -28,7 +28,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-`pnpm verify` es la entrada principal. Consulta su alcance en los scripts del checkout. La base ejecuta `pnpm check` (typecheck y Vitest con cobertura y control TSR) y después `pnpm mutate` (Stryker). En GitHub Actions, `actions/setup-node` lee `.node-version` y `pnpm/action-setup` lee `packageManager`. El workflow de PR ejecuta la instalación congelada y `pnpm verify`.
+`pnpm verify` es la entrada principal. Ejecuta lint, formato, `pnpm check` (typecheck y Vitest con cobertura y control TSR), `pnpm build`, `pnpm smoke:conversation` y `pnpm mutate` (Stryker). En GitHub Actions, `actions/setup-node` lee `.node-version` y `pnpm/action-setup` lee `packageManager`. El workflow de PR ejecuta la instalación congelada y `pnpm verify`.
 
 - Para cambios de comportamiento, aplica TDD y registra el fallo inicial por la razón esperada, el paso a verde y el resultado tras refactorizar. Ejecuta las pruebas aplicables al alcance.
 - Exige TSR del 100 % con al menos una prueba ejecutada y cero omitidas o pendientes. Informa por separado de las pruebas bloqueadas o sin ejecutar.

@@ -2,5 +2,13 @@
   "name": "@vendrill/conversation",
   "private": true,
   "type": "module",
-  "exports": "./src/elapsed-duration.ts"
+  "scripts": {
+    "build": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/elapsed-duration.d.ts",
+      "import": "./dist/elapsed-duration.js"
+    }
+  }
 }
