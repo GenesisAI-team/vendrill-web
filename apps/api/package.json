@@ -1,0 +1,11 @@
+{
+  "name": "@vendrill/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "fastify": "5.12.8"
+  }
+}

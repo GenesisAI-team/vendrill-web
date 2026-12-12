@@ -1,12 +1,12 @@
 # VENDRILL WEB
 
-Simulador de llamadas comerciales. Este primer módulo de H2 calcula la métrica de resultado F6 n.º 2 de una llamada simulada finalizada.
+Simulador de llamadas comerciales. La base de H2 incluye el cálculo de la duración de una llamada simulada finalizada y un proceso HTTP local.
 
 ## Duración transcurrida
 
 `elapsedDurationMs(startMs, endMs)`, en `packages/conversation`, recibe dos marcas de tiempo de la misma referencia, en milisegundos. Ambas deben ser números enteros seguros y no negativos. Devuelve exactamente `endMs - startMs` en milisegundos, incluido cero cuando coinciden. Rechaza con `RangeError` las entradas inválidas y el fin anterior al inicio. No convierte cadenas, redondea valores ni completa marcas ausentes.
 
-La duración incluye los silencios. La duración útil, el tiempo de habla, la puntuación y el coste son métricas independientes. El cálculo puro carece de reloj, E/S y dependencias de runtime. H2 incorporará Sentry en el primer runtime instrumentable.
+La duración incluye los silencios. La duración útil, el tiempo de habla, la puntuación y el coste son métricas independientes. El cálculo puro carece de reloj, E/S y dependencias de runtime.
 
 ## Compilación y consumo
 
@@ -19,6 +19,12 @@ elapsedDurationMs(1_000, 2_250); // 1250
 ```
 
 `pnpm smoke:conversation` comprueba el contrato desde Node mediante el import por nombre dentro del paquete, con el soporte nativo de TypeScript desactivado. Requiere haber ejecutado `pnpm build` y falla si falta el JavaScript compilado.
+
+## Runtime HTTP local
+
+`pnpm build` también genera el ejecutable ESM `apps/api/dist/main.js`. Tras compilar, arráncalo con `node --no-strip-types apps/api/dist/main.js`. Escucha en `127.0.0.1` y usa el puerto `3000` por defecto. `PORT=0` pide un puerto efímero. El proceso anuncia la dirección asignada por stdout y `GET /health/live` devuelve `200` con `{"status":"ok"}`.
+
+Para verificar el proceso sin dejarlo en ejecución, usa `pnpm smoke:api`. El [registro de GEN-107](docs/development/runtime-http-offline.md) describe el cierre, las comprobaciones en loopback y el límite offline de observabilidad.
 
 ## Preparación local
 
@@ -44,12 +50,13 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm smoke:conversation
+pnpm smoke:api
 pnpm mutate
 ```
 
-Usa `pnpm verify` para ejecutar lint, formato, typecheck, tests con cobertura y TSR, build, smoke en Node y mutación. `pnpm check` ejecuta typecheck y tests con cobertura y TSR. En un checkout limpio usa `pnpm install --frozen-lockfile` para exigir el lockfile versionado. Antes de la revisión, comprueba el diff con `git diff --check origin/main...HEAD`.
+Usa `pnpm verify` para ejecutar lint, formato, typecheck, tests con cobertura y TSR, build de ambos paquetes, sus smokes en Node y mutación. `pnpm check` ejecuta typecheck y tests con cobertura y TSR. En un checkout limpio usa `pnpm install --frozen-lockfile` para exigir el lockfile versionado. Antes de la revisión, comprueba el diff con `git diff --check origin/main...HEAD`.
 
-`pnpm lint` aplica las reglas recomendadas de ESLint y typescript-eslint al código JS/TS de `packages/`, `scripts/` y la configuración ejecutable de la raíz. Falla también si hay avisos. `pnpm format:check` comprueba con Prettier esos archivos y la configuración JSON/YAML seleccionada, los workflows, este README y Markdown en `docs/`. Ambos controles comprueban sin modificar archivos.
+`pnpm lint` aplica las reglas recomendadas de ESLint y typescript-eslint al código JS/TS de `apps/`, `packages/`, `scripts/` y la configuración ejecutable de la raíz. Falla también si hay avisos. `pnpm format:check` comprueba con Prettier esos archivos y la configuración JSON/YAML seleccionada, los workflows, este README y Markdown en `docs/`. Ambos controles comprueban sin modificar archivos.
 
 Se excluyen las dependencias, la cobertura, los informes de mutación y las salidas `build/`, `dist/` y `.stryker-tmp/`. Prettier omite también `pnpm-lock.yaml`, que genera pnpm y valida la instalación congelada. Al añadir nuevos tipos de archivo o directorios fuera de los patrones, revisa el alcance de los scripts. Si falla el formato, puedes ejecutar `pnpm exec prettier --write <archivo>` y revisar el diff antes de repetir la comprobación.
 

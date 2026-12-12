@@ -1,14 +1,18 @@
 import { defineConfig } from 'vitest/config';
 
+const important = { lines: 80, statements: 80, branches: 80, functions: 80 };
+const core = { lines: 100, statements: 100, branches: 100, functions: 100 };
+
 export default defineConfig({
   test: {
     allowOnly: false,
-    include: ['packages/conversation/test/**/*.test.ts'],
+    include: ['packages/conversation/test/**/*.test.ts', 'apps/api/test/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['packages/conversation/src/**/*.ts'],
+      include: ['packages/conversation/src/**/*.ts', 'apps/api/src/**/*.ts'],
+      exclude: ['apps/api/src/main.ts'],
       reporter: ['text', 'json-summary'],
-      thresholds: { perFile: true, lines: 100, statements: 100, branches: 100, functions: 100 },
+      thresholds: { perFile: true, ...important, 'packages/conversation/src/**/*.ts': core },
     },
   },
 });
