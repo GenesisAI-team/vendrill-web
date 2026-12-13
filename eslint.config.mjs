@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
+import { domainImports, nonDomainDirectories } from './scripts/conversation-domain-rule.mjs';
 
 export default defineConfig(
   globalIgnores(['**/{coverage,reports,dist,build,.stryker-tmp}/']),
@@ -11,6 +12,15 @@ export default defineConfig(
   {
     files: ['**/*.{ts,mts,cts}'],
     extends: [tseslint.configs.recommended],
+  },
+  {
+    files: ['packages/conversation/src/**/*.{js,mjs,cjs,ts,mts,cts}'],
+    ignores: [
+      `**/{${nonDomainDirectories.join(',')}}/**`,
+      '**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts}',
+    ],
+    plugins: { conversation: { rules: { 'domain-imports': domainImports } } },
+    rules: { 'conversation/domain-imports': 'error' },
   },
   {
     files: ['scripts/check-tsr.mjs'],
