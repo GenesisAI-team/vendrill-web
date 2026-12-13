@@ -26,6 +26,8 @@ elapsedDurationMs(1_000, 2_250); // 1250
 
 Para verificar el proceso sin dejarlo en ejecución, usa `pnpm smoke:api`. El [registro de GEN-107](docs/development/runtime-http-offline.md) describe el cierre, las comprobaciones en loopback y el límite offline de observabilidad.
 
+El [registro de GEN-108](docs/development/sentry-offline.md) describe la prueba de Sentry en memoria, la envoltura permitida y el comportamiento del 500 cuando el reportero queda bloqueado.
+
 ## Preparación local
 
 Usa pnpm como único gestor y conserva `pnpm-lock.yaml` como único lockfile. Desde la raíz del repositorio, comprueba que `node --version` devuelve `v24.22.3` (según `.node-version`) y que `corepack --version` funciona. Corepack selecciona pnpm 10.28.2 mediante `packageManager` en `package.json`.
