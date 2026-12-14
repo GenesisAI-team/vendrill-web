@@ -54,6 +54,7 @@ function launch(context, entry = main, env = {}) {
     child,
     state,
     finished,
+    waitForStartup: () => waitFor(() => state.stdout !== '' || state.finished, 'startup result'),
     waitForMessage: (message) => waitFor(() => state.messages.includes(message), message),
     async port() {
       await waitFor(() => state.stdout.includes('\n'), 'listening announcement');
@@ -99,10 +100,7 @@ async function waitForRefusal(port) {
 }
 
 test('the compiled entry serves the exact contract on an ephemeral loopback port', async (context) => {
-  const runtime = launch(context, main, {
-    SENTRY_DSN: 'https://synthetic-env-key@synthetic-env.invalid/42',
-    SENTRY_DEBUG: 'true',
-  });
+  const runtime = launch(context, main, { SENTRY_DEBUG: 'true' });
   const port = await runtime.port();
   const response = await request(port);
   assert.equal(response.status, 200);
@@ -113,6 +111,32 @@ test('the compiled entry serves the exact contract on an ephemeral loopback port
   assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
   assert.equal(runtime.state.stderr, '');
   await waitForRefusal(port);
+});
+
+test('the compiled entry rejects an unsafe Sentry destination without printing it', async (context) => {
+  const runtime = launch(context, main, {
+    SENTRY_DSN: 'https://0123456789abcdef0123456789abcdef@synthetic.invalid/42',
+    SENTRY_DEBUG: 'true',
+  });
+  await runtime.waitForStartup();
+  assert.equal(runtime.state.stdout, '');
+  assert.deepEqual(await runtime.finished(), { code: 1, signal: null });
+  assert.equal(runtime.state.stderr, 'API startup failed\n');
+});
+
+test('a valid synthetic DSN does not require a network check to start or serve liveness', async (context) => {
+  const runtime = launch(context, main, {
+    SENTRY_DSN: 'https://00000000000000000000000000000000@o1.ingest.us.sentry.io/42',
+  });
+  const port = await runtime.port();
+  assert.deepEqual(await request(port), {
+    status: 200,
+    type: 'application/json; charset=utf-8',
+    body: '{"status":"ok"}',
+  });
+  assert.ok(runtime.child.kill('SIGINT'));
+  assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
+  assert.equal(runtime.state.stderr, '');
 });
 
 test('the compiled entry fails without announcing a port held by another server', async (context) => {

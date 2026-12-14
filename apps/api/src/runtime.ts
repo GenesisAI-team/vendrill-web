@@ -43,14 +43,17 @@ async function closeWithin(server: Server, runtime: Runtime, timeoutMs: number) 
   }
 }
 
-export async function runApi(createServer: () => Server, runtime: Runtime): Promise<void> {
+export async function runApi(
+  createServer: (shutdownTimeoutMs: number) => Server | Promise<Server>,
+  runtime: Runtime,
+): Promise<void> {
   let server: Server | undefined;
   let timeoutMs = 5_000;
   let address: string;
   try {
     const port = readInteger(runtime.env.PORT, 3000, 0, 65_535);
     timeoutMs = readInteger(runtime.env.SHUTDOWN_TIMEOUT_MS, timeoutMs, 1, 30_000);
-    server = createServer();
+    server = await createServer(timeoutMs);
     address = await server.listen({ host: '127.0.0.1', port });
   } catch {
     runtime.stderr.write('API startup failed\n');
