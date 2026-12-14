@@ -9,7 +9,7 @@
   },
   "scripts": {
     "prepare": "node scripts/install-git-hooks.mjs",
-    "lint": "eslint \"apps/**/*.{js,mjs,cjs,ts,mts,cts}\" \"packages/**/*.{js,mjs,cjs,ts,mts,cts}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts}\" --max-warnings 0",
+    "lint": "eslint \"apps/**/*.{js,mjs,cjs,ts,mts,cts}\" \"packages/**/*.{js,mjs,cjs,ts,mts,cts}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts}\" --max-warnings 0 && node --test scripts/check-conversation-domain.test.mjs",
     "format:check": "prettier --check \"apps/**/*.{js,mjs,cjs,ts,mts,cts,json,yml,yaml}\" \"packages/**/*.{js,mjs,cjs,ts,mts,cts,json,yml,yaml}\" \"scripts/**/*.{js,mjs,cjs,ts,mts,cts}\" \"*.config.{js,mjs,cjs,ts,mts,cts,json}\" \"tsconfig*.json\" .prettierrc.json package.json pnpm-workspace.yaml \".github/workflows/*.{yml,yaml}\" README.md \"docs/**/*.md\"",
     "typecheck": "tsc --noEmit",
     "build": "pnpm --filter @vendrill/conversation --fail-if-no-match run build && pnpm --filter @vendrill/api --fail-if-no-match run build",
