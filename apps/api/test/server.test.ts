@@ -1,6 +1,8 @@
+import { setImmediate as reportingTurn } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { createServer, type HttpFailure, type ReportFailure } from '../src/server.js';
+import { deferred } from './fixtures/deferred.js';
 
 describe('HTTP presentation', () => {
   let server: FastifyInstance | undefined;
@@ -43,6 +45,7 @@ describe('HTTP presentation', () => {
     });
     const response = await server.inject({ method, url });
     expect(response.statusCode).toBe(404);
+    await reportingTurn();
     expect(failures).toEqual([]);
   });
 
@@ -61,6 +64,7 @@ describe('HTTP presentation', () => {
     expect(response.statusCode).toBe(500);
     expect(response.headers['content-type']?.split(';')[0]).toBe('application/json');
     expect(response.body).toBe('{"error":"Internal Server Error"}');
+    await reportingTurn();
     expect(failures).toEqual([{ kind: 'http_handler_failure' }]);
   });
 
@@ -78,10 +82,37 @@ describe('HTTP presentation', () => {
       const error = await server.inject('/test/failure');
       expect(error.statusCode).toBe(500);
       expect(error.body).toBe('{"error":"Internal Server Error"}');
+      await reportingTurn();
       expect(failures).toEqual([{ kind: 'http_handler_failure' }]);
       expect((await server.inject('/health/live')).statusCode).toBe(200);
       await expect(server.close()).resolves.toBeUndefined();
     },
+  );
+
+  it.each(['resolves late', 'rejects late', 'never settles'])(
+    'returns 500 and closes while the reporter %s',
+    async (mode) => {
+      const pending = deferred<void>();
+      const started = deferred<HttpFailure>();
+      server = withSyntheticFailure((failure) => {
+        started.resolve(failure);
+        return pending.promise;
+      });
+
+      const response = server.inject('/test/failure');
+      expect(await started.promise).toEqual({ kind: 'http_handler_failure' });
+      await expect(response).resolves.toMatchObject({
+        statusCode: 500,
+        body: '{"error":"Internal Server Error"}',
+      });
+      await expect(server.close()).resolves.toBeUndefined();
+
+      if (mode === 'resolves late') pending.resolve();
+      if (mode === 'rejects late') pending.reject(new Error('synthetic late rejection'));
+      // Give Node a turn to emit any unhandled rejection for Vitest to detect.
+      await reportingTurn();
+    },
+    1_000,
   );
 
   it('handles a synthetic handler failure with the reporter disabled', async () => {
@@ -103,6 +134,7 @@ describe('HTTP presentation', () => {
     });
     expect(response.statusCode).toBe(400);
     expect(response.body).toBe('{"error":"Invalid Request"}');
+    await reportingTurn();
     expect(failures).toEqual([]);
   });
 });

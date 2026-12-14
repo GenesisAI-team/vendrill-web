@@ -99,7 +99,10 @@ async function waitForRefusal(port) {
 }
 
 test('the compiled entry serves the exact contract on an ephemeral loopback port', async (context) => {
-  const runtime = launch(context);
+  const runtime = launch(context, main, {
+    SENTRY_DSN: 'https://synthetic-env-key@synthetic-env.invalid/42',
+    SENTRY_DEBUG: 'true',
+  });
   const port = await runtime.port();
   const response = await request(port);
   assert.equal(response.status, 200);
@@ -108,6 +111,7 @@ test('the compiled entry serves the exact contract on an ephemeral loopback port
   assert.equal((await request(port, '/missing')).status, 404);
   assert.ok(runtime.child.kill('SIGTERM'));
   assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
+  assert.equal(runtime.state.stderr, '');
   await waitForRefusal(port);
 });
 
