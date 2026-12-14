@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { elapsedDurationMs } from '../src/elapsed-duration.ts';
+import { elapsedDurationMs } from '../src/domain/elapsed-duration.ts';
 
 const max = Number.MAX_SAFE_INTEGER;
 

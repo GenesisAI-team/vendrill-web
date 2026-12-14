@@ -7,8 +7,8 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/elapsed-duration.d.ts",
-      "import": "./dist/elapsed-duration.js"
+      "types": "./dist/domain/elapsed-duration.d.ts",
+      "import": "./dist/domain/elapsed-duration.js"
     }
   }
 }

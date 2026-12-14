@@ -10,6 +10,8 @@ Antes de tocar el código, lee esta guía, el README, la issue asignada y sus de
 
 ## Límites de arquitectura
 
+Todo dominio debe encontrarse dentro de una frontera `domain/` explícita. Su código productivo solo puede importar dependencias productivas de su propio dominio, incluidos sus descendientes a cualquier profundidad. Las dependencias externas se rechazan por defecto.
+
 Cuando la issue lo requiera, aplica Clean Architecture, Hexagonal y Onion en el monolito modular. Mantén las dependencias hacia el dominio. El dominio contiene reglas e invariantes y usa funciones puras para los cálculos, sin reloj del sistema, E/S, frameworks, SDK ni acceso a datos. Aplicación orquesta casos de uso y define puertos. Infraestructura y presentación implementan adaptadores de salida y entrada. Conserva TypeScript estricto y crea capas o puertos cuando el caso de uso los necesite. [GEN-96, §§5 y 11](https://linear.app/genesisnavarra/issue/GEN-96)
 
 ## Instalación y verificación
