@@ -73,6 +73,9 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-En GitHub Actions, `actions/setup-node` carga `.node-version` y `pnpm/action-setup` lee `packageManager`. El workflow ejecuta la instalación congelada y `pnpm verify`.
+En GitHub Actions, `actions/setup-node` carga `.node-version` y `pnpm/action-setup` lee `packageManager`. Antes de la instalación congelada y `pnpm verify`, el workflow ejecuta dos controles:
+
+- Gitleaks, con versión y SHA-256 fijados, escanea los commits exclusivos de la PR, incluidos cambios retirados en commits posteriores. Usa las reglas integradas y publica solo el estado del escaneo, sin coincidencias ni informes. El alcance termina en el rango de la PR.
+- `pnpm audit` consulta el registro oficial de npm con el lockfile del workspace, incluidas dependencias directas, transitivas, de desarrollo y opcionales. Usa pnpm 11.25.0 con SHA-256 fijado porque npm retiró el endpoint de auditoría de pnpm 10. El pnpm fijado por el proyecto sigue a cargo de la instalación y `pnpm verify`. La auditoría bloquea avisos conocidos de severidad alta o crítica y errores de la consulta, y CI publica solo el estado.
 
 Vitest comprueba datos sintéticos. El TSR es la proporción de pruebas aprobadas sobre las ejecutadas (aprobadas y fallidas) y debe llegar al 100 %. Se exige al menos una prueba ejecutada y cero pruebas sin ejecutar, incluidas las omitidas y pendientes. La cobertura mínima por archivo de producción en `packages/conversation/src` es del 100 % en líneas, sentencias, funciones y ramas. Stryker muta ese mismo directorio con un umbral del 90 %. Los resultados quedan en los logs de GitHub Actions y, al ejecutar los comandos, en `coverage/` y `reports/mutation/`.
