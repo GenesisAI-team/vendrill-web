@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./business-sector": {
+      "types": "./dist/domain/business-sector.d.ts",
+      "import": "./dist/domain/business-sector.js"
     }
   }
 }
