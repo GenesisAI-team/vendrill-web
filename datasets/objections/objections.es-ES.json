@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "objections": [
+    {
+      "id": "obj-0001",
+      "family": "falta-de-tiempo",
+      "text": "Te tengo que dejar, que tengo a dos personas esperando para pagar."
+    },
+    {
+      "id": "obj-0002",
+      "family": "falta-de-tiempo",
+      "text": "Hoy voy de una entrega a otra. No tengo ni un hueco para pararme a escuchar la propuesta."
+    },
+    {
+      "id": "obj-0003",
+      "family": "falta-de-interes",
+      "text": "Aquí trabajamos por encargo y tenemos el cupo cubierto. Captar más clientes no me interesa."
+    },
+    {
+      "id": "obj-0004",
+      "family": "falta-de-interes",
+      "text": "El tema de los avisos no me interesa. La gente recoge el pedido en el acto y no hay nada que avisar."
+    },
+    {
+      "id": "obj-0005",
+      "family": "presupuesto",
+      "text": "Este mes se nos ha estropeado una máquina y el dinero que quedaba va entero a la reparación."
+    },
+    {
+      "id": "obj-0006",
+      "family": "presupuesto",
+      "text": "Aunque la cuota nos encaje, no tenemos partida para pagar el alta."
+    },
+    {
+      "id": "obj-0007",
+      "family": "autoridad",
+      "text": "Yo llevo el turno de tarde. Las contrataciones las decide la dueña."
+    },
+    {
+      "id": "obj-0008",
+      "family": "autoridad",
+      "text": "Puedo aprobar compras pequeñas, pero una cuota mensual tiene que votarse en junta."
+    },
+    {
+      "id": "obj-0009",
+      "family": "proveedor-existente",
+      "text": "Eso nos lo lleva ya la empresa que nos instaló el programa de caja. Está incluido en el mantenimiento."
+    },
+    {
+      "id": "obj-0010",
+      "family": "proveedor-existente",
+      "text": "Acabamos de firmar con otro proveedor para esto. Todavía estamos con el traspaso."
+    },
+    {
+      "id": "obj-0011",
+      "family": "desconfianza",
+      "text": "Me pides el código que me acaba de llegar al móvil y ni siquiera sé de dónde llamas. No te lo voy a dar."
+    },
+    {
+      "id": "obj-0012",
+      "family": "desconfianza",
+      "text": "Primero me has dicho que era una comprobación y ahora resulta que quieres venderme algo. Así no me fío."
+    },
+    {
+      "id": "obj-0013",
+      "family": "experiencias-negativas",
+      "text": "La última vez que cambiamos de programa, nos dejaron tres días sin poder cobrar con tarjeta."
+    },
+    {
+      "id": "obj-0014",
+      "family": "experiencias-negativas",
+      "text": "Ya probamos algo parecido. En cuanto hubo un problema, dejamos de recibir respuesta del soporte."
+    },
+    {
+      "id": "obj-0015",
+      "family": "prioridades",
+      "text": "Lo primero es sacar los pedidos atrasados. En eso está todo el equipo ahora mismo."
+    },
+    {
+      "id": "obj-0016",
+      "family": "prioridades",
+      "text": "Tenemos que poner al día la cámara frigorífica antes de la inspección. Eso va por delante."
+    },
+    {
+      "id": "obj-0017",
+      "family": "aplazamiento",
+      "text": "Hasta que no sepamos si renovamos el alquiler del local, prefiero dejar esto en pausa."
+    },
+    {
+      "id": "obj-0018",
+      "family": "aplazamiento",
+      "text": "Ahora no voy a decidir nada. Hasta el cierre de campaña no tendré los datos de este año."
+    },
+    {
+      "id": "obj-0019",
+      "family": "competencia",
+      "text": "Tengo otra propuesta sobre la mesa que incluye la instalación en el precio. En la tuya va aparte."
+    },
+    {
+      "id": "obj-0020",
+      "family": "competencia",
+      "text": "Estoy probando una opción que admite el lector que ya tenemos. Con la vuestra tendría que cambiarlo."
+    },
+    {
+      "id": "obj-0021",
+      "family": "satisfaccion-actual",
+      "text": "Con la libreta veo de un vistazo quién viene y a qué hora. La verdad es que me apaño muy bien así."
+    },
+    {
+      "id": "obj-0022",
+      "family": "satisfaccion-actual",
+      "text": "El programa que tenemos va fino hasta los sábados, que es cuando más vendemos. Estoy conforme con cómo funciona."
+    },
+    {
+      "id": "obj-0023",
+      "family": "desconocimiento-tecnologico",
+      "text": "Me pierdo cuando hablas de sincronizar. No sé si eso quiere decir que hay que pasar los pedidos a mano."
+    },
+    {
+      "id": "obj-0024",
+      "family": "desconocimiento-tecnologico",
+      "text": "No tengo claro qué parte se queda en el ordenador del local y qué parte necesitaría internet para funcionar."
+    },
+    {
+      "id": "obj-0025",
+      "family": "rechazo-de-ia",
+      "text": "No quiero que una inteligencia artificial conteste a quien llama. Si alguien tiene una duda, prefiero hablar yo con esa persona."
+    },
+    {
+      "id": "obj-0026",
+      "family": "rechazo-de-ia",
+      "text": "Las grabaciones del negocio no se van a usar para entrenar ningún sistema de IA. Por ahí no pasamos."
+    },
+    {
+      "id": "obj-0027",
+      "family": "rentabilidad",
+      "text": "Con el margen que nos deja cada pedido, tendría que vender muchísimos más solo para cubrir la cuota."
+    },
+    {
+      "id": "obj-0028",
+      "family": "rentabilidad",
+      "text": "Me dices que voy a ahorrar tiempo, pero hablamos de diez minutos a la semana. No me compensa pagar por eso."
+    },
+    {
+      "id": "obj-0029",
+      "family": "credibilidad",
+      "text": "Eso de recortar a la mitad el tiempo de preparación suena bien. ¿De dónde sale esa cifra?"
+    },
+    {
+      "id": "obj-0030",
+      "family": "credibilidad",
+      "text": "Me dices que sabéis instalarlo en equipos antiguos. En la demo solo he visto equipos nuevos. Así no puedo valorar si sabéis hacerlo."
+    },
+    {
+      "id": "obj-0031",
+      "family": "saturacion-comercial",
+      "text": "Sois la cuarta llamada de venta que recibo esta mañana. Ya he tenido bastante por hoy."
+    },
+    {
+      "id": "obj-0032",
+      "family": "saturacion-comercial",
+      "text": "Tengo el buzón lleno de catálogos de ventas sin abrir. No quiero sumar otro."
+    },
+    {
+      "id": "obj-0033",
+      "family": "evasion",
+      "text": "Déjamelo por escrito en el buzón general. Si vemos algo, ya saldrá de aquí."
+    },
+    {
+      "id": "obj-0034",
+      "family": "evasion",
+      "text": "No sabría decirte quién lo lleva. Eso va cambiando y ahora mismo no te puedo dar un contacto."
+    },
+    {
+      "id": "obj-0035",
+      "family": "riesgo-contractual",
+      "text": "Me frena que sean dos años de permanencia y que haya que pagar penalización si salimos antes."
+    },
+    {
+      "id": "obj-0036",
+      "family": "riesgo-contractual",
+      "text": "En el contrato no veo que podamos llevarnos el historial al salir. No voy a quedarme atado por eso."
+    },
+    {
+      "id": "obj-0037",
+      "family": "necesidades-sectoriales",
+      "text": "En el obrador tenemos que poder saber de qué lote salió cada bandeja. Si el sistema no guarda ese dato, aquí no nos sirve."
+    },
+    {
+      "id": "obj-0038",
+      "family": "necesidades-sectoriales",
+      "text": "En el taller no empezamos una reparación hasta que el cliente da el visto bueno al presupuesto. Necesito que el programa deje constancia de ese paso."
+    },
+    {
+      "id": "obj-0039",
+      "family": "rechazo-definitivo",
+      "text": "No vamos a contratar este servicio. La decisión está tomada y no quiero que volváis a llamar por esto."
+    },
+    {
+      "id": "obj-0040",
+      "family": "rechazo-definitivo",
+      "text": "No acepto la oferta. Retirad este número de vuestra lista comercial. Doy la conversación por terminada."
+    }
+  ]
+}
