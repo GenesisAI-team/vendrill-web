@@ -3,6 +3,7 @@
   "compilerOptions": {
     "allowImportingTsExtensions": false,
     "noEmit": false,
+    "paths": {},
     "noEmitOnError": true,
     "rootDir": "src",
     "outDir": "dist"

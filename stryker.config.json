@@ -1,5 +1,5 @@
 {
-  "mutate": ["packages/conversation/src/**/*.ts"],
+  "mutate": ["packages/conversation/src/**/*.ts", "apps/api/src/application/offline-sessions.ts"],
   "testRunner": "vitest",
   "plugins": ["@stryker-mutator/vitest-runner"],
   "packageManager": "pnpm",

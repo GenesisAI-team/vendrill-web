@@ -28,6 +28,8 @@ El módulo de conversación permite registrar una sesión ficticia y consultar s
 
 `pnpm build` también genera el ejecutable ESM `apps/api/dist/main.js`. Tras compilar, arráncalo con `node --no-strip-types apps/api/dist/main.js`. Escucha en `127.0.0.1` y usa el puerto `3000` por defecto. `PORT=0` pide un puerto efímero. El proceso anuncia la dirección asignada por stdout y `GET /health/live` devuelve `200` con `{"status":"ok"}`.
 
+La API local también permite iniciar, consultar y cerrar sesiones sintéticas. El [contrato HTTP de GEN-122](docs/development/offline-sessions-http.md) recoge las rutas y un ejemplo en loopback.
+
 Para verificar el proceso sin dejarlo en ejecución, usa `pnpm smoke:api`. El [registro de GEN-107](docs/development/runtime-http-offline.md) describe el cierre, las comprobaciones en loopback y el límite offline de observabilidad.
 
 Sentry está apagado por defecto. La [guía de Sentry para pruebas controladas](docs/development/sentry-offline.md#gen-110--configuración-en-pruebas-controladas) documenta `SENTRY_DSN`, la envoltura permitida y la validación offline.

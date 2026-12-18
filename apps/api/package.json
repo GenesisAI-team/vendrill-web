@@ -7,6 +7,7 @@
   },
   "dependencies": {
     "@sentry/node": "11.27.0",
+    "@vendrill/conversation": "workspace:*",
     "fastify": "5.12.8"
   }
 }
