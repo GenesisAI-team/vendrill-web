@@ -24,22 +24,33 @@ const approvedFamilies = [
   'rechazo-definitivo',
 ];
 
-it('contains two unique objections per approved family in version 1', () => {
-  const file = new URL('../../../datasets/objections/objections.es-ES.json', import.meta.url);
-  const dataset = JSON.parse(readFileSync(file, 'utf8')) as {
-    version: number;
-    objections: { id: string; family: string; text: string }[];
-  };
+const file = new URL('../../../datasets/objections/objections.es-ES.json', import.meta.url);
+const dataset = JSON.parse(readFileSync(file, 'utf8')) as {
+  version: number;
+  objections: { id: string; family: string; text: string }[];
+};
 
-  expect(dataset.version).toBe(1);
+it('uses the version 2 dataset format', () => {
+  expect(dataset).toStrictEqual({ version: 2, objections: expect.any(Array) });
+});
+
+it('contains 80 objections, four per approved family', () => {
+  expect(dataset.objections).toHaveLength(80);
   expect(dataset.objections.map(({ family }) => family).sort()).toEqual(
-    approvedFamilies.flatMap((family) => [family, family]).sort(),
+    approvedFamilies.flatMap((family) => [family, family, family, family]).sort(),
   );
+});
 
+it('contains valid, unique IDs and non-empty, unique normalized texts', () => {
   const ids = new Set<string>();
   const texts = new Set<string>();
-  for (const { id, text } of dataset.objections) {
-    expect(id).toMatch(/^obj-[0-9]{4}$/);
+  for (const objection of dataset.objections) {
+    expect(objection).toStrictEqual({
+      id: expect.stringMatching(/^obj-[0-9]{4}$/),
+      family: expect.any(String),
+      text: expect.any(String),
+    });
+    const { id, text } = objection;
     expect(ids.has(id), id).toBe(false);
     ids.add(id);
 
