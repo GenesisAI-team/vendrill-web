@@ -30,29 +30,26 @@ const dataset = JSON.parse(readFileSync(file, 'utf8')) as {
   objections: { id: string; family: string; text: string }[];
 };
 
-it('uses the version 2 dataset format', () => {
-  expect(dataset).toStrictEqual({ version: 2, objections: expect.any(Array) });
+it('uses the version 3 dataset format', () => {
+  expect(dataset).toStrictEqual({ version: 3, objections: expect.any(Array) });
 });
 
-it('contains 80 objections, four per approved family', () => {
-  expect(dataset.objections).toHaveLength(80);
+it('contains 120 objections, six per approved family', () => {
+  expect(dataset.objections).toHaveLength(120);
   expect(dataset.objections.map(({ family }) => family).sort()).toEqual(
-    approvedFamilies.flatMap((family) => [family, family, family, family]).sort(),
+    approvedFamilies.flatMap((family) => Array.from({ length: 6 }, () => family)).sort(),
   );
 });
 
-it('contains valid, unique IDs and non-empty, unique normalized texts', () => {
-  const ids = new Set<string>();
+it('contains consecutive IDs and non-empty, unique normalized texts', () => {
   const texts = new Set<string>();
-  for (const objection of dataset.objections) {
+  for (const [index, objection] of dataset.objections.entries()) {
     expect(objection).toStrictEqual({
-      id: expect.stringMatching(/^obj-[0-9]{4}$/),
+      id: `obj-${String(index + 1).padStart(4, '0')}`,
       family: expect.any(String),
       text: expect.any(String),
     });
     const { id, text } = objection;
-    expect(ids.has(id), id).toBe(false);
-    ids.add(id);
 
     const normalized = text.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-ES');
     expect(normalized, id).not.toBe('');
