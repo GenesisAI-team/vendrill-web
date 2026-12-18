@@ -20,3 +20,11 @@ export type {
   CommercialEvent,
 } from './application/call-history.js';
 export { InMemoryCallHistoryRepository } from './infrastructure/in-memory-call-history-repository.js';
+
+export { createOfflineSimulation } from './application/offline-simulation.js';
+export type {
+  OfflineSimulation,
+  OfflineSimulationInput,
+  OfflineSimulationResult,
+  OfflineSimulationStep,
+} from './application/offline-simulation.js';
