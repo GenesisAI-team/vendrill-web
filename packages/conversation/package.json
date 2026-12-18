@@ -13,6 +13,10 @@
     "./business-sector": {
       "types": "./dist/domain/business-sector.d.ts",
       "import": "./dist/domain/business-sector.js"
+    },
+    "./scenario-difficulty": {
+      "types": "./dist/domain/scenario-difficulty.d.ts",
+      "import": "./dist/domain/scenario-difficulty.js"
     }
   }
 }
