@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "objections": [
     {
       "id": "obj-0001",
@@ -200,6 +200,206 @@
       "id": "obj-0040",
       "family": "rechazo-definitivo",
       "text": "No acepto la oferta. Retirad este número de vuestra lista comercial. Doy la conversación por terminada."
+    },
+    {
+      "id": "obj-0041",
+      "family": "falta-de-tiempo",
+      "text": "En dos minutos empieza el relevo y me toca explicar lo que queda pendiente. Tengo que cortar ya."
+    },
+    {
+      "id": "obj-0042",
+      "family": "falta-de-tiempo",
+      "text": "¿Para verlo hace falta una mañana entera? Puedo sacar ratos sueltos, pero una mañana seguida no la tengo."
+    },
+    {
+      "id": "obj-0043",
+      "family": "falta-de-interes",
+      "text": "Los informes que me cuentas son para comparar locales. Solo tenemos uno y no pensamos abrir otro, así que ese tipo de informe no me interesa."
+    },
+    {
+      "id": "obj-0044",
+      "family": "falta-de-interes",
+      "text": "Que se pueda poner el logotipo en la pantalla no nos aporta nada. Esa pantalla solo la usamos nosotros."
+    },
+    {
+      "id": "obj-0045",
+      "family": "presupuesto",
+      "text": "Ya hemos agotado el presupuesto de este trimestre. Hasta que se abra el siguiente, no puedo cargar ni una cuota más."
+    },
+    {
+      "id": "obj-0046",
+      "family": "presupuesto",
+      "text": "Lo único que nos queda está reservado para formación. Aunque sobre, no nos dejan usarlo para pagar un programa."
+    },
+    {
+      "id": "obj-0047",
+      "family": "autoridad",
+      "text": "Los gastos de cada local los decidimos aquí, pero para contratar algo que usarían todos necesito la firma de la central."
+    },
+    {
+      "id": "obj-0048",
+      "family": "autoridad",
+      "text": "Esta semana estoy sustituyendo a quien firma. Puedo preparar el pedido, pero no tengo autorización para aprobarlo."
+    },
+    {
+      "id": "obj-0049",
+      "family": "proveedor-existente",
+      "text": "Los avisos ya nos los gestiona otro proveedor y nos atiende también los festivos. Esa guardia está incluida en el servicio que tenemos."
+    },
+    {
+      "id": "obj-0050",
+      "family": "proveedor-existente",
+      "text": "Ya tenemos quien nos lleva las reservas. Nos agrupa esa factura con el resto de locales y compras nos pide que lo sigamos tramitando así."
+    },
+    {
+      "id": "obj-0051",
+      "family": "desconfianza",
+      "text": "La oferta me llegó desde una dirección distinta de la que figura en vuestro presupuesto. Hasta que pueda confirmar de quién es, no voy a abrir el enlace."
+    },
+    {
+      "id": "obj-0052",
+      "family": "desconfianza",
+      "text": "Te he preguntado de dónde habéis sacado mi número y no me lo aclaras. Así no me quedo tranquila dando más información."
+    },
+    {
+      "id": "obj-0053",
+      "family": "experiencias-negativas",
+      "text": "La última vez que pasamos los datos a otro programa, se duplicaron varias fichas. Nos tocó revisarlas una a una."
+    },
+    {
+      "id": "obj-0054",
+      "family": "experiencias-negativas",
+      "text": "La herramienta anterior iba bien, pero solo una persona sabía configurarla. Cuando se marchó, dejamos de usarla porque nadie sabía ni cambiar un horario."
+    },
+    {
+      "id": "obj-0055",
+      "family": "prioridades",
+      "text": "Este mes tenemos que cubrir las bajas y rehacer los turnos. La gente que tendría que probarlo está volcada en eso."
+    },
+    {
+      "id": "obj-0056",
+      "family": "prioridades",
+      "text": "Nos han cambiado el formato de las facturas y la gestoría nos ha pedido rehacer el proceso entero. Primero tenemos que dejar eso funcionando."
+    },
+    {
+      "id": "obj-0057",
+      "family": "aplazamiento",
+      "text": "El martes damos de alta el catálogo nuevo. Prefiero que me llames cuando ya esté publicado y podamos probarlo con los productos que se van a quedar."
+    },
+    {
+      "id": "obj-0058",
+      "family": "aplazamiento",
+      "text": "Ayer empezó la nueva encargada. Prefiero retomar esto cuando haya hecho su primer cierre de caja y pueda decirme qué le falta."
+    },
+    {
+      "id": "obj-0059",
+      "family": "competencia",
+      "text": "Estoy comparando dos propuestas. La otra me deja empezar con un solo local y añadir el resto si funciona. En la vuestra tendría que dar de alta todos a la vez."
+    },
+    {
+      "id": "obj-0060",
+      "family": "competencia",
+      "text": "En la otra demo encontré los pedidos por teléfono sin salir de la pantalla de cobro. En la vuestra tuve que abrir otro menú y eso me ralentiza en caja."
+    },
+    {
+      "id": "obj-0061",
+      "family": "satisfaccion-actual",
+      "text": "Nos apañamos con el tablón de turnos. En cuanto cambiamos algo lo ve todo el equipo al fichar, y desde que lo pusimos no hemos vuelto a pisarnos los turnos."
+    },
+    {
+      "id": "obj-0062",
+      "family": "satisfaccion-actual",
+      "text": "La revisión de inventario la hacemos por parejas y al terminar queda todo cuadrado. Llevamos meses así y nos funciona bien."
+    },
+    {
+      "id": "obj-0063",
+      "family": "desconocimiento-tecnologico",
+      "text": "Cuando dices que van a entrar con un perfil, ¿cada persona necesita un correo o se puede usar el que tenemos en el local? No sé qué tendría que preparar."
+    },
+    {
+      "id": "obj-0064",
+      "family": "desconocimiento-tecnologico",
+      "text": "Me hablas de un fichero para sacar los datos. Si lo abro, ¿voy a ver los pedidos como en una hoja de cálculo o necesito otro programa para leerlo?"
+    },
+    {
+      "id": "obj-0065",
+      "family": "rechazo-de-ia",
+      "text": "La IA no va a decidir qué pedidos se revisan primero. Ese orden lo marca el equipo porque conoce cada caso."
+    },
+    {
+      "id": "obj-0066",
+      "family": "rechazo-de-ia",
+      "text": "Aunque lo revise alguien antes de enviarlo, no quiero que una IA redacte las respuestas a las reclamaciones. Prefiero que las escriba quien ha llevado el caso."
+    },
+    {
+      "id": "obj-0067",
+      "family": "rentabilidad",
+      "text": "Esto solo nos ahorraría trabajo en la campaña de Navidad. Si hay que pagarlo los doce meses, no salen las cuentas."
+    },
+    {
+      "id": "obj-0068",
+      "family": "rentabilidad",
+      "text": "Para aprovecharlo tendría que revisar a mano los avisos que genera. Si ese repaso cuesta lo mismo que preparar los avisos nosotros, el ahorro se queda en nada."
+    },
+    {
+      "id": "obj-0069",
+      "family": "credibilidad",
+      "text": "Dices que aguanta el doble de pedidos, pero en la prueba estabais cargándolos de uno en uno. ¿Habéis medido qué pasa cuando se juntan todos?"
+    },
+    {
+      "id": "obj-0070",
+      "family": "credibilidad",
+      "text": "Me aseguráis que el cambio se hace en una tarde. Querría ver qué tareas entran en ese plazo, porque en el plan que me habéis pasado falta la revisión de datos."
+    },
+    {
+      "id": "obj-0071",
+      "family": "saturacion-comercial",
+      "text": "Ya he contestado a dos personas de vuestro equipo sobre lo mismo esta semana. Me cansa tener que repetir la conversación cada vez que llama alguien distinto."
+    },
+    {
+      "id": "obj-0072",
+      "family": "saturacion-comercial",
+      "text": "Desde la feria no paran de entrar propuestas por todos lados. Entre las que llegan por correo y las que nos dejan en mano, ya ni me da tiempo a verlas."
+    },
+    {
+      "id": "obj-0073",
+      "family": "evasion",
+      "text": "¿Qué te digo? Suena bien, pero tampoco te voy a decir que sí. Vamos a dejarlo ahí."
+    },
+    {
+      "id": "obj-0074",
+      "family": "evasion",
+      "text": "Bueno, eso ya se comentó alguna vez. Oye, ¿qué tal os va por aquí? Últimamente veo a todo el mundo ofreciendo algo parecido."
+    },
+    {
+      "id": "obj-0075",
+      "family": "riesgo-contractual",
+      "text": "La cuota sale bien este año, pero el contrato permite subirla sin fijar un tope cuando se renueve. Eso me preocupa."
+    },
+    {
+      "id": "obj-0076",
+      "family": "riesgo-contractual",
+      "text": "Si el servicio se cae y tenemos que parar, la propuesta no dice quién se hace cargo. Así no quiero firmar."
+    },
+    {
+      "id": "obj-0077",
+      "family": "necesidades-sectoriales",
+      "text": "En el vivero vendemos plantas que se reservan una semana y se recogen más adelante. Si el stock reservado sigue saliendo como disponible, acabamos vendiéndolo dos veces."
+    },
+    {
+      "id": "obj-0078",
+      "family": "necesidades-sectoriales",
+      "text": "En la tintorería entran varias prendas en un mismo encargo y a veces se recogen por separado. Necesito que el resguardo siga abierto para las que quedan aquí."
+    },
+    {
+      "id": "obj-0079",
+      "family": "rechazo-definitivo",
+      "text": "Hemos cancelado la compra y no la vamos a reabrir. Cerrad el presupuesto y no volváis a contactar por él."
+    },
+    {
+      "id": "obj-0080",
+      "family": "rechazo-definitivo",
+      "text": "He decidido que no vamos a contratar vuestros servicios. Retirad el negocio de vuestra lista comercial. No quiero recibir más ofertas vuestras, ni por teléfono ni por correo."
     }
   ]
 }
