@@ -1,10 +1,20 @@
+import { randomUUID } from 'node:crypto';
+import { createOfflineSimulation, InMemoryCallHistoryRepository } from '@vendrill/conversation';
 import Fastify from 'fastify';
+import { createOfflineSessions } from './application/offline-sessions.js';
+import { registerSessionRoutes } from './presentation/sessions-routes.js';
 
 export type HttpFailure = Readonly<{ kind: 'http_handler_failure' }>;
 export type ReportFailure = (failure: HttpFailure) => void | Promise<void>;
 
 export function createServer(report?: ReportFailure) {
-  const server = Fastify({ exposeHeadRoutes: false, forceCloseConnections: 'idle' });
+  const server = Fastify({
+    exposeHeadRoutes: false,
+    forceCloseConnections: 'idle',
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
+  });
+  const simulation = createOfflineSimulation(new InMemoryCallHistoryRepository());
+  registerSessionRoutes(server, createOfflineSessions(simulation, randomUUID));
 
   server.get(
     '/health/live',

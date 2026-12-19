@@ -5,6 +5,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "allowImportingTsExtensions": true,
+    "paths": { "@vendrill/conversation": ["./packages/conversation/src/index.ts"] },
     "noEmit": true,
     "skipLibCheck": true
   },

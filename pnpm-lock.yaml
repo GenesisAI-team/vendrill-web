@@ -47,6 +47,9 @@ importers:
       '@sentry/node':
         specifier: 11.27.0
         version: 11.27.0
+      '@vendrill/conversation':
+        specifier: workspace:*
+        version: link:../../packages/conversation
       fastify:
         specifier: 5.12.8
         version: 5.12.8
