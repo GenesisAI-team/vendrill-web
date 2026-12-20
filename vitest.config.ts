@@ -28,6 +28,7 @@ export default defineConfig({
         ...important,
         'packages/conversation/src/**/*.ts': core,
         'apps/api/src/application/offline-sessions.ts': core,
+        'apps/api/src/application/voice/offline-voice-call.ts': core,
       },
     },
   },

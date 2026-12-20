@@ -1,5 +1,9 @@
 {
-  "mutate": ["packages/conversation/src/**/*.ts", "apps/api/src/application/offline-sessions.ts"],
+  "mutate": [
+    "packages/conversation/src/**/*.ts",
+    "apps/api/src/application/offline-sessions.ts",
+    "apps/api/src/application/voice/offline-voice-call.ts"
+  ],
   "testRunner": "vitest",
   "plugins": ["@stryker-mutator/vitest-runner"],
   "packageManager": "pnpm",
