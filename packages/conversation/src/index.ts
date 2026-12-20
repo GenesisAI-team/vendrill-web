@@ -1,4 +1,6 @@
 export { elapsedDurationMs } from './domain/elapsed-duration.js';
+export { createCustomerScenario } from './domain/customer-scenario.js';
+export type { CustomerScenario, CustomerScenarioInput } from './domain/customer-scenario.js';
 export { startSimulatedCustomerSession } from './domain/simulated-customer.js';
 export type {
   SimulatedCustomerAction,
