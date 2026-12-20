@@ -6,8 +6,12 @@
     "build": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json"
   },
   "dependencies": {
+    "@fastify/websocket": "11.3.8",
     "@sentry/node": "11.27.0",
     "@vendrill/conversation": "workspace:*",
     "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@types/ws": "8.18.2"
   }
 }
