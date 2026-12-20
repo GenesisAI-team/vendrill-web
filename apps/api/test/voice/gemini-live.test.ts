@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { runOfflineVoiceCall } from '../../src/application/voice/offline-voice-call.js';
 import type {
   RealtimeVoiceProvider,
   VoiceSession,
@@ -261,4 +262,38 @@ describe('Gemini Live offline', () => {
     secondSession.close();
     expect(await readEvent(secondSession)).toEqual({ type: 'closed', reason: 'local' });
   });
+});
+
+it('delivers one voice turn in process and drops queued, same-frame and late interrupted audio', async () => {
+  const harness = createHarness();
+  const onEvent = vi.fn();
+  onEvent.mockImplementationOnce(() => {
+    harness.frame({ serverContent: { modelTurn: { parts: [audioPart('AwQ=')] } } });
+    harness.frame({
+      serverContent: { modelTurn: { parts: [audioPart('BQY=')] }, interrupted: true },
+    });
+    harness.frame({
+      serverContent: { modelTurn: { parts: [audioPart('Bwg=')] }, turnComplete: true },
+    });
+  });
+
+  const call = runOfflineVoiceCall(harness.provider, { pcm, onEvent });
+  expect(harness.sent).toHaveLength(1);
+  harness.ready();
+  await vi.waitFor(() => expect(harness.sent).toHaveLength(4));
+  expect(harness.sent.slice(1)).toEqual([
+    { realtimeInput: { activityStart: {} } },
+    { realtimeInput: { audio: { data: 'AQI=', mimeType: 'audio/pcm;rate=16000' } } },
+    { realtimeInput: { activityEnd: {} } },
+  ]);
+  harness.frame({ serverContent: { modelTurn: { parts: [audioPart()] } } });
+
+  expect(await call).toBe('completed');
+  expect(onEvent.mock.calls).toEqual([
+    [output],
+    [{ type: 'interrupted' }],
+    [{ type: 'turn-complete' }],
+  ]);
+  expect(harness.factory).toHaveBeenCalledOnce();
+  expect(harness.transport.close).toHaveBeenCalledOnce();
 });
