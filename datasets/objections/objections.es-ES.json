@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "objections": [
     {
       "id": "obj-0001",
@@ -600,6 +600,306 @@
       "id": "obj-0120",
       "family": "rechazo-definitivo",
       "text": "En la tienda de joyería el precio de una reparación solo sale después de ver la pieza. Hemos descartado la IA que da presupuesto por foto. Queda rechazado y os pido que no volváis a contactar por esa oferta."
+    },
+    {
+      "id": "obj-0121",
+      "family": "falta-de-tiempo",
+      "text": "Para revisar la web de la tienda de electrónica me pedís que abra los borradores desde un ordenador. Me paso el día fuera montando equipos y, cuando vuelvo al almacén, ya está cerrado."
+    },
+    {
+      "id": "obj-0122",
+      "family": "falta-de-tiempo",
+      "text": "Lo de enseñaros cómo damos salida a los coches de alquiler tendría que hacerse en directo. A la hora a la que salen todos estoy entregando llaves y no puedo hacer de guía por videollamada."
+    },
+    {
+      "id": "obj-0123",
+      "family": "falta-de-tiempo",
+      "text": "Para probar ese asistente de IA en el despacho tendría que leer con calma los escritos que devuelve. Entre señalamientos tengo cinco minutos para mirar el móvil, y para leer un escrito eso no me da."
+    },
+    {
+      "id": "obj-0124",
+      "family": "falta-de-interes",
+      "text": "No me interesa una web para que cada alumno se matricule por su cuenta. En esta academia las plazas las contratan las empresas por grupos y los empleados vienen ya inscritos."
+    },
+    {
+      "id": "obj-0125",
+      "family": "falta-de-interes",
+      "text": "¿Sacar el menú de la cafetería en varios idiomas con IA? Los desayunos se sirven solo al personal del edificio y ya eligen en el mostrador. No me interesa traducirlo."
+    },
+    {
+      "id": "obj-0126",
+      "family": "falta-de-interes",
+      "text": "Los recordatorios de revisión no me interesan. Aquí ajustamos gafas cuando se tuercen, no por calendario, y la gente viene cuando lo necesita."
+    },
+    {
+      "id": "obj-0127",
+      "family": "presupuesto",
+      "text": "Para el SEO del lavadero solo puedo tirar del bono que nos dieron para publicidad, y el bono cubre anuncios, no tocar la web. No tengo otra partida de la que sacarlo."
+    },
+    {
+      "id": "obj-0128",
+      "family": "presupuesto",
+      "text": "Soy autónoma y para esa web de reformas tengo el dinero en la cuenta por meses. Me pedís todo el año por adelantado y ese desembolso ahora mismo se me sale de caja."
+    },
+    {
+      "id": "obj-0129",
+      "family": "presupuesto",
+      "text": "En la academia solo tengo presupuesto para dar la IA a los tres profes que preparan los ejercicios. Con el mínimo de diez licencias que me pedís, no me llega."
+    },
+    {
+      "id": "obj-0130",
+      "family": "autoridad",
+      "text": "En el catering puedo decidir qué avisos recibe cocina. Para que el sistema mande los cambios también a los recintos, hace falta que lo autorice quien firmó con ellos. Esa parte no la puedo aprobar yo."
+    },
+    {
+      "id": "obj-0131",
+      "family": "autoridad",
+      "text": "Yo gestiono la web del hotel, pero las condiciones de las tarifas de grupo las acuerda el equipo de eventos con cada organizador. No puedo daros permiso para publicarlas por mi cuenta."
+    },
+    {
+      "id": "obj-0132",
+      "family": "autoridad",
+      "text": "Llevamos la clínica veterinaria entre dos mientras se vende el negocio. El acuerdo nos deja reponer material, pero contratar la IA para la agenda tiene que autorizarlo quien lleva el traspaso."
+    },
+    {
+      "id": "obj-0133",
+      "family": "proveedor-existente",
+      "text": "Los textos de la web de la clínica ya nos los prepara el mismo estudio que hace los folletos de consulta. Cuando cambiamos una indicación, ellos corrigen a la vez los dos formatos."
+    },
+    {
+      "id": "obj-0134",
+      "family": "proveedor-existente",
+      "text": "El SEO de la tienda de electrónica ya lo lleva una agencia que trabaja también con nuestro mayorista. Si una referencia se descataloga, les avisa y ellos ajustan las páginas antes de que nos empiecen a pedir algo que ya no llega."
+    },
+    {
+      "id": "obj-0135",
+      "family": "proveedor-existente",
+      "text": "La herramienta que usamos en la asesoría ya tiene su propio servicio para sacar borradores de las circulares con IA. El proveedor lo revisa cada vez que cambia el modelo de circular y ese cuidado ya lo tenemos cubierto."
+    },
+    {
+      "id": "obj-0136",
+      "family": "desconfianza",
+      "text": "Para la web de la floristería me decís que la dirección se registrará a mi nombre, pero el formulario solo pide vuestros datos. Así no me fío de que el dominio vaya a quedar a mi nombre."
+    },
+    {
+      "id": "obj-0137",
+      "family": "desconfianza",
+      "text": "Habéis sacado un informe de SEO de mi negocio de fontanería con reseñas que son del fontanero de otro pueblo. Si me lo presentáis como si fuera mío, no me fío del resto del informe."
+    },
+    {
+      "id": "obj-0138",
+      "family": "desconfianza",
+      "text": "Para automatizar las reservas del salón de uñas me enseñáis una pantalla con el descuento ya marcado y me decís que eso lo elige la clienta. No me fío de lo que activáis por defecto."
+    },
+    {
+      "id": "obj-0139",
+      "family": "experiencias-negativas",
+      "text": "Ya pusimos un buscador con IA en la tienda de electrónica. Mezclaba repuestos de modelos distintos y nos acabaron devolviendo piezas que el buscador había dado por compatibles."
+    },
+    {
+      "id": "obj-0140",
+      "family": "experiencias-negativas",
+      "text": "La última web del hotel mostraba las ofertas antiguas como vigentes cada vez que publicábamos las nuevas. Acabábamos respetando precios de otras fechas en recepción."
+    },
+    {
+      "id": "obj-0141",
+      "family": "experiencias-negativas",
+      "text": "Cuando automatizamos la agenda de mudanzas, el programa ordenaba los portes por hora y daba por hecho que íbamos a estar ya allí al acabar el anterior. Un viernes nos dejó dos servicios seguidos en puntas opuestas de la ciudad."
+    },
+    {
+      "id": "obj-0142",
+      "family": "prioridades",
+      "text": "Que se vea mejor la tienda de ropa al buscar por el barrio puede esperar. Lo urgente es hacer sitio en el almacén para separar las devoluciones, que se nos están mezclando con la ropa a la venta."
+    },
+    {
+      "id": "obj-0143",
+      "family": "prioridades",
+      "text": "Antes de poner una IA a resumir las encuestas del gimnasio, voy a arreglar los tornos. Los socios están haciendo cola para entrar y eso va primero."
+    },
+    {
+      "id": "obj-0144",
+      "family": "prioridades",
+      "text": "Primero quiero dejar funcionando el pago por transferencia de las reservas de catering. Automatizar los recordatorios para cobrar señales me da igual si el cliente sigue sin poder pagarlas como hemos acordado."
+    },
+    {
+      "id": "obj-0145",
+      "family": "aplazamiento",
+      "text": "La web de la peluquería la retomaría cuando salga el nuevo horario del centro comercial. Aún no sé si podré ofrecer citas después de las ocho y de eso depende lo que pongamos online."
+    },
+    {
+      "id": "obj-0146",
+      "family": "aplazamiento",
+      "text": "Prefiero esperar a ver qué rutas se adjudican en el concurso de la cadena de tiendas. Hasta que se resuelva no sabré en qué comarcas tiene sentido posicionar el servicio de transporte de muebles."
+    },
+    {
+      "id": "obj-0147",
+      "family": "aplazamiento",
+      "text": "Me interesa automatizar el aviso cuando llega un repuesto, pero retomémoslo después de probar los albaranes nuevos del distribuidor. Hasta ver uno real no sé si trae la matrícula o solo nuestro número de pedido."
+    },
+    {
+      "id": "obj-0148",
+      "family": "competencia",
+      "text": "Para la web de la floristería tengo otra propuesta que guarda la franja de entrega mientras el cliente escribe la dedicatoria. En vuestro ejemplo puede perderla justo antes de pagar."
+    },
+    {
+      "id": "obj-0149",
+      "family": "competencia",
+      "text": "Hay otra oferta de SEO que se compromete a corregir también las menciones con nuestro teléfono antiguo en las guías del sector. La vuestra solo cubre lo que figura en la ficha del mapa."
+    },
+    {
+      "id": "obj-0150",
+      "family": "competencia",
+      "text": "Para el taller, la otra automatización deja que el mecánico pare el aviso de recogida desde su puesto si aparece un fallo en la prueba final. En la vuestra tiene que pedir a recepción que lo quite."
+    },
+    {
+      "id": "obj-0151",
+      "family": "satisfaccion-actual",
+      "text": "Para los arreglos de la tienda de ropa marcamos el bajo con alfileres delante de la clienta. Ella lo ve en el espejo y yo me quedo con la marca en la tela. Con eso me apaño bien, no necesito una foto con la medida puesta por la IA."
+    },
+    {
+      "id": "obj-0152",
+      "family": "satisfaccion-actual",
+      "text": "En el estudio de arquitectura dejamos un comentario al margen cuando una memoria necesita revisión. Así veo justo qué párrafo hay que discutir. Con el resumen que me enseñáis de la IA tendría que volver a buscarlo."
+    },
+    {
+      "id": "obj-0153",
+      "family": "satisfaccion-actual",
+      "text": "Desde que damos al socio una ficha con la rutina y un dibujo de cada máquina, en el gimnasio casi nadie tiene que volver a preguntar cómo era el circuito. La ficha nos funciona bien. No veo para qué poner ese mismo circuito en la web."
+    },
+    {
+      "id": "obj-0154",
+      "family": "desconocimiento-tecnologico",
+      "text": "Si cambio el título de la página de implantes, ¿lo que sale en el buscador cambia al momento o hay que pedirle que vuelva a mirar la web? No sé qué parte haría yo."
+    },
+    {
+      "id": "obj-0155",
+      "family": "desconocimiento-tecnologico",
+      "text": "Para los avisos del lavadero habláis de un disparador. ¿Basta con que yo marque el coche como terminado en la agenda o alguien tiene que darle a otro botón?"
+    },
+    {
+      "id": "obj-0156",
+      "family": "desconocimiento-tecnologico",
+      "text": "En el salón de uñas no sé qué queréis decir con darle contexto a la IA. ¿Le cuento lo de las uñas de gel una vez o hay que volver a explicárselo cada vez que le pida un texto?"
+    },
+    {
+      "id": "obj-0157",
+      "family": "rechazo-de-ia",
+      "text": "En el bar no quiero usar IA para fabricar fotos de los pinchos. Si subimos una foto, tiene que ser de algo que haya salido de nuestra cocina."
+    },
+    {
+      "id": "obj-0158",
+      "family": "rechazo-de-ia",
+      "text": "En la inmobiliaria no vamos a usar una IA para puntuar a la gente que pide ver un piso. Las peticiones se atienden según llegan."
+    },
+    {
+      "id": "obj-0159",
+      "family": "rechazo-de-ia",
+      "text": "Para el vídeo de la academia no quiero una voz hecha con IA que imite a la profesora. Si vamos a usar su voz, prefiero que lo grabe ella."
+    },
+    {
+      "id": "obj-0160",
+      "family": "rentabilidad",
+      "text": "Si la web de la floristería cobra por operación, el problema son los encargos pequeños. Entre la pasarela y el reparto, la comisión se come el margen del ramo que más vendemos."
+    },
+    {
+      "id": "obj-0161",
+      "family": "rentabilidad",
+      "text": "Si el SEO va a llevar a los clientes del bar a la página del menú con descuento, me cambia de tarifa a gente que ya viene a comer. Para que me rente, tendrían que entrar suficientes mesas nuevas para recuperar lo que dejo de cobrar a los habituales."
+    },
+    {
+      "id": "obj-0162",
+      "family": "rentabilidad",
+      "text": "En la ingeniería cobramos el tiempo que dedicamos a cada informe. Si la IA me ahorra una hora en el borrador, esa hora dejo de facturarla. Tendría que traerme otro encargo para que compense."
+    },
+    {
+      "id": "obj-0163",
+      "family": "credibilidad",
+      "text": "Decís que en la web del hotel se puede reservar sin ratón. En la demo pasáis por todas las casillas con el teclado menos por el calendario. ¿Podéis completar una reserva entera así?"
+    },
+    {
+      "id": "obj-0164",
+      "family": "credibilidad",
+      "text": "Me aseguráis que el calendario automático de reservas del hotel mantiene la hora local aunque cambie la hora en octubre. ¿Podéis enseñar qué aviso sale para una reserva del domingo justo después del cambio?"
+    },
+    {
+      "id": "obj-0165",
+      "family": "credibilidad",
+      "text": "Eso de salir el primero con el SEO para la asesoría, ¿en qué búsquedas concretas lo habéis comprobado? Las capturas que me enseñáis son de gente que ya escribe el nombre completo del negocio."
+    },
+    {
+      "id": "obj-0166",
+      "family": "saturacion-comercial",
+      "text": "En la tienda de ropa quité el formulario para proveedores porque lo estaban usando para mandarnos auditorías de SEO. Ahora me llegan por el de cambios y devoluciones. De verdad, estoy harta de verlas por todas partes."
+    },
+    {
+      "id": "obj-0167",
+      "family": "saturacion-comercial",
+      "text": "En el hotel el teléfono de recepción es también el de las reservas. Cada demo de automatización que nos entra por ahí deja a un huésped esperando. Ya no paso otra llamada de ventas por esa línea."
+    },
+    {
+      "id": "obj-0168",
+      "family": "saturacion-comercial",
+      "text": "Cada vez que subimos una foto de un trabajo de pintura, nos mencionan varias cuentas para vendernos cosas de IA. Entre tanta mención comercial se nos pierden las de los clientes y no quiero otra presentación."
+    },
+    {
+      "id": "obj-0169",
+      "family": "evasion",
+      "text": "¿Qué nota le pongo a esa web para el taller? Poned la que os suela salir por aquí, anda. Yo de momento no os voy a rellenar la encuesta."
+    },
+    {
+      "id": "obj-0170",
+      "family": "evasion",
+      "text": "Lo de mejorar las búsquedas de la clínica, coméntalo si sale en la reunión de la asociación. No hace falta que reserves un punto para eso. Si surge, ya diré algo."
+    },
+    {
+      "id": "obj-0171",
+      "family": "evasion",
+      "text": "¿Cuántas visitas confirmamos a mano en la inmobiliaria? Depende de la semana. A ver si sale ese dato por algún sitio, pero ahora mismo no te voy a dar una cifra ni sé cuándo la tendré."
+    },
+    {
+      "id": "obj-0172",
+      "family": "riesgo-contractual",
+      "text": "En el contrato de la web de la carpintería ponéis que podéis usar las fotos de nuestros trabajos en vuestras campañas. No puedo firmar dando por hecho que cualquier cliente querrá ver su casa en un anuncio."
+    },
+    {
+      "id": "obj-0173",
+      "family": "riesgo-contractual",
+      "text": "Para el SEO del concesionario queréis cobrar un extra por cada consulta que atribuyáis a la campaña. El contrato no dice quién decide de dónde vino cuando el comprador ya era cliente nuestro."
+    },
+    {
+      "id": "obj-0174",
+      "family": "riesgo-contractual",
+      "text": "Con esa IA para ordenar expedientes de la asesoría firmaría que aceptamos las condiciones de cualquier empresa a la que paséis el servicio más adelante. Quiero saber con quién contrato antes de firmar."
+    },
+    {
+      "id": "obj-0175",
+      "family": "necesidades-sectoriales",
+      "text": "En la web del restaurante tengo que poder sentar a seis juntando dos mesas. Mientras la reserva esté en pie, ninguna de las dos puede aparecer libre por separado."
+    },
+    {
+      "id": "obj-0176",
+      "family": "necesidades-sectoriales",
+      "text": "En el taller de chapa un aviso de coche listo tiene que esperar a que vuelva a estar calibrada la cámara del parabrisas. Terminar la pintura no basta para darlo por entregable."
+    },
+    {
+      "id": "obj-0177",
+      "family": "necesidades-sectoriales",
+      "text": "Si la IA va a sacar el nombre de la planta del catálogo de la floristería, necesito que distinga la variedad, no solo el nombre común. Para el cuidado y el tamaño que alcanza, eso cambia lo que indicamos al cliente."
+    },
+    {
+      "id": "obj-0178",
+      "family": "rechazo-definitivo",
+      "text": "En el despacho hemos descartado poner un formulario de primera consulta en la web. Los asuntos nuevos entran siempre por derivación. Rechazamos vuestra oferta definitivamente y no queremos más llamadas ni correos sobre ella."
+    },
+    {
+      "id": "obj-0179",
+      "family": "rechazo-definitivo",
+      "text": "En la tienda de alimentación hemos descartado el sistema que sustituye automáticamente lo que falta en un pedido. Si se acaba algo, aquí llamamos al cliente antes de meter otro producto en la bolsa. La decisión es definitiva. Sacadnos de la campaña y no nos volváis a contactar por esta oferta."
+    },
+    {
+      "id": "obj-0180",
+      "family": "rechazo-definitivo",
+      "text": "La clínica dental comparte nombre comercial con otra consulta del grupo y no quiere competir por ese nombre en el buscador. La propuesta de SEO queda rechazada. Dadla por cerrada y no volváis a contactar por este servicio."
     }
   ]
 }
