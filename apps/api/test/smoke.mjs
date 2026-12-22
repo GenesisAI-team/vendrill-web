@@ -113,6 +113,45 @@ test('the compiled entry serves the exact contract on an ephemeral loopback port
   await waitForRefusal(port);
 });
 
+test('the compiled entry exchanges a simulated PCM turn over WebSocket', async (context) => {
+  const runtime = launch(context);
+  const port = await runtime.port();
+  const socket = new globalThis.WebSocket(`ws://${host}:${port}/voice/offline/v1`);
+  socket.binaryType = 'arraybuffer';
+  context.after(() => socket.close());
+
+  const received = [];
+  const pcm = Uint8Array.of(0x10, 0x00, 0xf0, 0xff);
+  const closed = new Promise((resolve) =>
+    socket.addEventListener('close', resolve, { once: true }),
+  );
+  socket.addEventListener('message', ({ data }) => {
+    received.push(typeof data === 'string' ? JSON.parse(data) : new Uint8Array(data));
+  });
+  const result = await Promise.race([
+    closed,
+    delay(limit, undefined, { ref: false }),
+    new Promise((_, reject) => {
+      socket.addEventListener('error', () => reject(new Error('WebSocket error')), { once: true });
+      socket.addEventListener(
+        'open',
+        () => {
+          socket.send('start');
+          socket.send(pcm);
+          socket.send('end-turn');
+        },
+        { once: true },
+      );
+    }),
+  ]);
+
+  assert.equal(result?.code, 1000);
+  assert.equal(result.reason, 'completed');
+  assert.deepEqual(received, [{ type: 'ready' }, pcm, { type: 'turn-complete' }]);
+  assert.ok(runtime.child.kill('SIGTERM'));
+  assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
+});
+
 test('the compiled entry rejects an unsafe Sentry destination without printing it', async (context) => {
   const runtime = launch(context, main, {
     SENTRY_DSN: 'https://0123456789abcdef0123456789abcdef@synthetic.invalid/42',
