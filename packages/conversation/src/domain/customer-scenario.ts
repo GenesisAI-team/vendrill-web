@@ -1,4 +1,5 @@
 import { BUSINESS_SECTORS, type BusinessSectorResolution } from './business-sector.js';
+import { selectScenarioDifficulty, type ScenarioDifficulty } from './scenario-difficulty.js';
 
 const businessPriorities = {
   farmacias: 'Avisar de la recogida de encargos',
@@ -68,6 +69,17 @@ const paceProfiles = [
   { style: 'patient', availabilityMinutes: 10, patienceTurns: 5 },
 ] as const;
 
+// v2 gives every preset one slot and duplicates the favored preset on each axis.
+const favoredProfileIndex = {
+  facil: 4,
+  normal: 3,
+  dificil: 2,
+  experto: 1,
+  extremo: 0,
+} as const satisfies Record<ScenarioDifficulty, number>;
+
+type CustomerScenarioVersion = 'v1' | 'v2';
+
 type CommercialContext =
   | { role: 'owner'; authority: 'decide'; budget: 'available' | 'frozen' }
   | { role: 'operations-lead'; authority: 'recommend'; budget: 'approval-required' }
@@ -100,13 +112,15 @@ const fictionalNames = [
 export interface CustomerScenarioInput {
   readonly scenarioSeed: number;
   readonly sector?: string;
+  readonly version?: CustomerScenarioVersion;
 }
 
 export type CustomerScenario = Readonly<
   CommercialContext &
     (typeof technologyContexts)[number] & {
-      version: 'v1';
+      version: CustomerScenarioVersion;
       scenarioSeed: number;
+      difficulty: ScenarioDifficulty;
       sector: BusinessSectorResolution;
       name: string;
       businessPriority: string;
@@ -123,9 +137,10 @@ export type CustomerScenario = Readonly<
 >;
 
 export function createCustomerScenario(input: CustomerScenarioInput): CustomerScenario {
-  const { scenarioSeed: seed, sector: requestedSector } = input;
-  if (!Number.isInteger(seed) || seed < 0 || seed >= 100_000_000) {
-    throw new RangeError('Scenario seed must be an integer from 0 to 99,999,999');
+  const { scenarioSeed: seed, sector: requestedSector, version = 'v2' } = input;
+  const difficulty = selectScenarioDifficulty(seed);
+  if (version !== 'v1' && version !== 'v2') {
+    throw new RangeError('Unsupported customer scenario version');
   }
 
   const scenarioSeed = seed + 0; // Canonicalize negative zero.
@@ -133,21 +148,33 @@ export function createCustomerScenario(input: CustomerScenarioInput): CustomerSc
 
   // Read one mixed-radix digit per catalog so each combination has a seed.
   let remainingSeed = scenarioSeed;
-  function takePreset<T>(catalog: readonly T[]): T {
-    const index = remainingSeed % catalog.length;
-    remainingSeed = Math.floor(remainingSeed / catalog.length);
+  function takeSlot(slotCount: number): number {
+    const slot = remainingSeed % slotCount;
+    remainingSeed = Math.floor(remainingSeed / slotCount);
+    return slot;
+  }
+
+  const extraSlots = version === 'v2' ? 1 : 0;
+  function takeProfile<T>(catalog: readonly T[]): T {
+    const slot = takeSlot(catalog.length + extraSlots);
+    const index = slot === catalog.length ? favoredProfileIndex[difficulty] : slot;
     return catalog[index];
   }
 
-  const [interestStyle, interest] = takePreset(interestProfiles);
-  const [trustStyle, trust] = takePreset(trustProfiles);
-  const { style: paceStyle, availabilityMinutes, patienceTurns } = takePreset(paceProfiles);
-  const commercial = takePreset(commercialContexts);
-  const technology = takePreset(technologyContexts);
+  const [interestStyle, interest] = takeProfile(interestProfiles);
+  const [trustStyle, trust] = takeProfile(trustProfiles);
+  const { style: paceStyle, availabilityMinutes, patienceTurns } = takeProfile(paceProfiles);
+  // Commercial and technology context keep their original seed mapping.
+  remainingSeed = Math.floor(
+    scenarioSeed / (interestProfiles.length * trustProfiles.length * paceProfiles.length),
+  );
+  const commercial = commercialContexts[takeSlot(commercialContexts.length)];
+  const technology = technologyContexts[takeSlot(technologyContexts.length)];
 
   return Object.freeze({
-    version: 'v1',
+    version,
     scenarioSeed,
+    difficulty,
     name: fictionalNames[scenarioSeed % fictionalNames.length],
     sector,
     businessPriority: businessPriorities[sector],
