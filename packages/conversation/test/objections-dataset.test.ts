@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
@@ -25,19 +26,30 @@ const approvedFamilies = [
 ];
 
 const file = new URL('../../../datasets/objections/objections.es-ES.json', import.meta.url);
-const dataset = JSON.parse(readFileSync(file, 'utf8')) as {
+const datasetSource = readFileSync(file, 'utf8');
+const dataset = JSON.parse(datasetSource) as {
   version: number;
   objections: { id: string; family: string; text: string }[];
 };
 
-it('uses the version 3 dataset format', () => {
-  expect(dataset).toStrictEqual({ version: 3, objections: expect.any(Array) });
+it('uses the version 4 dataset format', () => {
+  expect(dataset).toStrictEqual({ version: 4, objections: expect.any(Array) });
 });
 
-it('contains 120 objections, six per approved family', () => {
-  expect(dataset.objections).toHaveLength(120);
+it('contains 180 objections, nine per approved family', () => {
+  expect(dataset.objections).toHaveLength(180);
   expect(dataset.objections.map(({ family }) => family).sort()).toEqual(
-    approvedFamilies.flatMap((family) => Array.from({ length: 6 }, () => family)).sort(),
+    approvedFamilies.flatMap((family) => Array.from({ length: 9 }, () => family)).sort(),
+  );
+});
+
+it('preserves the first 120 records byte for byte', () => {
+  // Hash the original JSON records, excluding the version and the separator before obj-0121.
+  const edition3Records = datasetSource.match(
+    /^ {2}"objections": \[\n([\s\S]*?^ {6}"id": "obj-0120",\n[\s\S]*?^ {4}\})/m,
+  )?.[1];
+  expect(edition3Records && createHash('sha256').update(edition3Records).digest('hex')).toBe(
+    '74c46caaea4966325f1c5ccd6e527cba216491367242bae930e6b05c1f53ece4',
   );
 });
 
