@@ -1,0 +1,538 @@
+{
+  "id": "1ceac4c2-9543-4b03-ad5b-73505eb8cf4f",
+  "prevId": "d6254cd7-8ac7-401d-a2a5-b1966bd504da",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "call_history.call_events": {
+      "name": "call_events",
+      "schema": "call_history",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "trainee_id": {
+          "name": "trainee_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_key": {
+          "name": "event_key",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "event_kind",
+          "typeSchema": "call_history",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "call_events_session_single_event": {
+          "name": "call_events_session_single_event",
+          "columns": [
+            {
+              "expression": "trainee_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"call_history\".\"call_events\".\"kind\" IN ('call-started', 'call-closed', 'appointment-recorded')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "call_events_session_owner_fk": {
+          "name": "call_events_session_owner_fk",
+          "tableFrom": "call_events",
+          "tableTo": "call_sessions",
+          "schemaTo": "call_history",
+          "columnsFrom": ["trainee_id", "session_id"],
+          "columnsTo": ["trainee_id", "id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "call_events_session_event_key": {
+          "name": "call_events_session_event_key",
+          "nullsNotDistinct": false,
+          "columns": ["trainee_id", "session_id", "event_key"]
+        },
+        "call_events_session_position": {
+          "name": "call_events_session_position",
+          "nullsNotDistinct": false,
+          "columns": ["trainee_id", "session_id", "position"]
+        }
+      },
+      "policies": {
+        "trainee_scope": {
+          "name": "trainee_scope",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["public"],
+          "using": "\"call_history\".\"call_events\".\"trainee_id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid",
+          "withCheck": "\"call_history\".\"call_events\".\"trainee_id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "call_events_key_content": {
+          "name": "call_events_key_content",
+          "value": "\"call_history\".\"call_events\".\"event_key\" ~ '[^[:space:]]'"
+        },
+        "call_events_positive_position": {
+          "name": "call_events_positive_position",
+          "value": "\"call_history\".\"call_events\".\"position\" > 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "call_history.call_sessions": {
+      "name": "call_sessions",
+      "schema": "call_history",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "trainee_id": {
+          "name": "trainee_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_key": {
+          "name": "start_key",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "session_status",
+          "typeSchema": "call_history",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "call_outcome",
+          "typeSchema": "call_history",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'none'"
+        },
+        "sector": {
+          "name": "sector",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "close_reason": {
+          "name": "close_reason",
+          "type": "close_reason",
+          "typeSchema": "call_history",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "close_key": {
+          "name": "close_key",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "call_sessions_trainee_started_idx": {
+          "name": "call_sessions_trainee_started_idx",
+          "columns": [
+            {
+              "expression": "trainee_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "started_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "call_sessions_trainee_id_trainees_id_fk": {
+          "name": "call_sessions_trainee_id_trainees_id_fk",
+          "tableFrom": "call_sessions",
+          "tableTo": "trainees",
+          "schemaTo": "call_history",
+          "columnsFrom": ["trainee_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "call_sessions_trainee_start_key": {
+          "name": "call_sessions_trainee_start_key",
+          "nullsNotDistinct": false,
+          "columns": ["trainee_id", "start_key"]
+        },
+        "call_sessions_trainee_id_id": {
+          "name": "call_sessions_trainee_id_id",
+          "nullsNotDistinct": false,
+          "columns": ["trainee_id", "id"]
+        }
+      },
+      "policies": {
+        "trainee_scope": {
+          "name": "trainee_scope",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["public"],
+          "using": "\"call_history\".\"call_sessions\".\"trainee_id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid",
+          "withCheck": "\"call_history\".\"call_sessions\".\"trainee_id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "call_sessions_start_key_content": {
+          "name": "call_sessions_start_key_content",
+          "value": "\"call_history\".\"call_sessions\".\"start_key\" ~ '[^[:space:]]'"
+        },
+        "call_sessions_sector_content": {
+          "name": "call_sessions_sector_content",
+          "value": "\"call_history\".\"call_sessions\".\"sector\" ~ '[^[:space:]]'"
+        },
+        "call_sessions_close_state": {
+          "name": "call_sessions_close_state",
+          "value": "(\"call_history\".\"call_sessions\".\"status\" = 'open' AND \"call_history\".\"call_sessions\".\"closed_at\" IS NULL AND \"call_history\".\"call_sessions\".\"close_reason\" IS NULL AND \"call_history\".\"call_sessions\".\"close_key\" IS NULL)\n        OR (\"call_history\".\"call_sessions\".\"status\" = 'closed' AND \"call_history\".\"call_sessions\".\"closed_at\" IS NOT NULL AND \"call_history\".\"call_sessions\".\"closed_at\" >= \"call_history\".\"call_sessions\".\"started_at\"\n          AND \"call_history\".\"call_sessions\".\"close_reason\" IS NOT NULL AND \"call_history\".\"call_sessions\".\"close_key\" IS NOT NULL AND \"call_history\".\"call_sessions\".\"close_key\" ~ '[^[:space:]]')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "call_history.call_turns": {
+      "name": "call_turns",
+      "schema": "call_history",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "trainee_id": {
+          "name": "trainee_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "turn_key": {
+          "name": "turn_key",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "speaker": {
+          "name": "speaker",
+          "type": "turn_speaker",
+          "typeSchema": "call_history",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "turn_status",
+          "typeSchema": "call_history",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_ms": {
+          "name": "start_ms",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "end_ms": {
+          "name": "end_ms",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "call_turns_session_time_idx": {
+          "name": "call_turns_session_time_idx",
+          "columns": [
+            {
+              "expression": "trainee_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "start_ms",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "call_turns_session_owner_fk": {
+          "name": "call_turns_session_owner_fk",
+          "tableFrom": "call_turns",
+          "tableTo": "call_sessions",
+          "schemaTo": "call_history",
+          "columnsFrom": ["trainee_id", "session_id"],
+          "columnsTo": ["trainee_id", "id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "call_turns_session_turn_key": {
+          "name": "call_turns_session_turn_key",
+          "nullsNotDistinct": false,
+          "columns": ["trainee_id", "session_id", "turn_key"]
+        },
+        "call_turns_session_position": {
+          "name": "call_turns_session_position",
+          "nullsNotDistinct": false,
+          "columns": ["trainee_id", "session_id", "position"]
+        }
+      },
+      "policies": {
+        "trainee_scope": {
+          "name": "trainee_scope",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["public"],
+          "using": "\"call_history\".\"call_turns\".\"trainee_id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid",
+          "withCheck": "\"call_history\".\"call_turns\".\"trainee_id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "call_turns_key_content": {
+          "name": "call_turns_key_content",
+          "value": "\"call_history\".\"call_turns\".\"turn_key\" ~ '[^[:space:]]'"
+        },
+        "call_turns_positive_position": {
+          "name": "call_turns_positive_position",
+          "value": "\"call_history\".\"call_turns\".\"position\" > 0"
+        },
+        "call_turns_relative_time": {
+          "name": "call_turns_relative_time",
+          "value": "\"call_history\".\"call_turns\".\"start_ms\" >= 0 AND \"call_history\".\"call_turns\".\"end_ms\" >= \"call_history\".\"call_turns\".\"start_ms\" AND \"call_history\".\"call_turns\".\"end_ms\" <= 9007199254740991"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "call_history.trainees": {
+      "name": "trainees",
+      "schema": "call_history",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "trainee_scope": {
+          "name": "trainee_scope",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["public"],
+          "using": "\"call_history\".\"trainees\".\"id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid",
+          "withCheck": "\"call_history\".\"trainees\".\"id\" = nullif(current_setting('vendrill.trainee_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {
+    "call_history.call_outcome": {
+      "name": "call_outcome",
+      "schema": "call_history",
+      "values": ["none", "appointment-agreed", "appointment-recorded", "refused"]
+    },
+    "call_history.close_reason": {
+      "name": "close_reason",
+      "schema": "call_history",
+      "values": [
+        "customer-refusal",
+        "customer-patience",
+        "transport-local",
+        "transport-remote",
+        "transport-error",
+        "interrupted"
+      ]
+    },
+    "call_history.event_kind": {
+      "name": "event_kind",
+      "schema": "call_history",
+      "values": [
+        "call-started",
+        "value-presented",
+        "patience-spent",
+        "patience-exhausted",
+        "appointment-agreed",
+        "appointment-refused",
+        "appointment-recorded",
+        "customer-hung-up",
+        "call-closed"
+      ]
+    },
+    "call_history.session_status": {
+      "name": "session_status",
+      "schema": "call_history",
+      "values": ["open", "closed"]
+    },
+    "call_history.turn_speaker": {
+      "name": "turn_speaker",
+      "schema": "call_history",
+      "values": ["salesperson", "customer"]
+    },
+    "call_history.turn_status": {
+      "name": "turn_status",
+      "schema": "call_history",
+      "values": ["completed", "interrupted", "failed"]
+    }
+  },
+  "schemas": {
+    "call_history": "call_history"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

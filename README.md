@@ -24,6 +24,8 @@ elapsedDurationMs(1_000, 2_250); // 1250
 
 El módulo de conversación permite registrar una sesión ficticia y consultar sus turnos desde un adaptador en memoria. El [contrato de GEN-115](docs/development/call-history-offline.md) describe el punto de entrada, las repeticiones y los límites de este primer corte.
 
+El [runbook de PostgreSQL local](docs/development/history-postgresql-local.md) describe el esquema de historial, las migraciones de Drizzle y las pruebas con un clúster efímero.
+
 ## Runtime HTTP local
 
 `pnpm build` también genera el ejecutable ESM `apps/api/dist/main.js`. Tras compilar, arráncalo con `node --no-strip-types apps/api/dist/main.js`. Escucha en `127.0.0.1` y usa el puerto `3000` por defecto. `PORT=0` pide un puerto efímero. El proceso anuncia la dirección asignada por stdout y `GET /health/live` devuelve `200` con `{"status":"ok"}`.

@@ -88,3 +88,5 @@ jobs:
           fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      - name: Verificar migraciones del historial en PostgreSQL efímero
+        run: pnpm --filter @vendrill/history-db test:postgres

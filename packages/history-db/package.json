@@ -1,0 +1,17 @@
+{
+  "name": "@vendrill/history-db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env src/infrastructure/postgres/migrate-cli.ts",
+    "test:postgres": "bash test/postgres.sh"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "postgres": "3.4.11"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11"
+  }
+}
