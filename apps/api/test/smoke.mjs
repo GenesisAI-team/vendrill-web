@@ -152,6 +152,55 @@ test('the compiled entry exchanges a simulated PCM turn over WebSocket', async (
   assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
 });
 
+test('the compiled entry streams two fragmented turns over one WebSocket', async (context) => {
+  const runtime = launch(context);
+  const port = await runtime.port();
+  const socket = new globalThis.WebSocket(`ws://${host}:${port}/voice/offline/v2`);
+  socket.binaryType = 'arraybuffer';
+  context.after(() => socket.close());
+
+  const first = Uint8Array.of(0x10, 0x00);
+  const second = Uint8Array.of(0x20, 0x00);
+  const exchanged = [];
+  let completed = 0;
+  const closed = new Promise((resolve, reject) => {
+    socket.addEventListener('error', () => reject(new Error('WebSocket error')), { once: true });
+    socket.addEventListener('close', resolve, { once: true });
+    socket.addEventListener('open', () => socket.send('start'), { once: true });
+    socket.addEventListener('message', ({ data }) => {
+      if (typeof data !== 'string') {
+        exchanged.push(new Uint8Array(data));
+        return;
+      }
+      const event = JSON.parse(data);
+      exchanged.push(event.type);
+      if (event.type === 'turn-complete') completed++;
+      if (completed === 2) {
+        socket.send('close');
+      } else if (event.type === 'ready' || event.type === 'turn-complete') {
+        socket.send('start-turn');
+        socket.send(completed === 0 ? first : second);
+        socket.send(completed === 0 ? second : first);
+        socket.send('end-turn');
+      }
+    });
+  });
+  const result = await Promise.race([closed, delay(limit, undefined, { ref: false })]);
+  assert.equal(result?.code, 1000);
+  assert.equal(result.reason, 'cancelled');
+  assert.deepEqual(exchanged, [
+    'ready',
+    first,
+    second,
+    'turn-complete',
+    second,
+    first,
+    'turn-complete',
+  ]);
+  assert.ok(runtime.child.kill('SIGTERM'));
+  assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
+});
+
 test('the compiled entry rejects an unsafe Sentry destination without printing it', async (context) => {
   const runtime = launch(context, main, {
     SENTRY_DSN: 'https://0123456789abcdef0123456789abcdef@synthetic.invalid/42',

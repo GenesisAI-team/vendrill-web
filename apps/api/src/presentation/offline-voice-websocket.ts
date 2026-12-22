@@ -1,10 +1,11 @@
 import websocket from '@fastify/websocket';
 import type { FastifyInstance } from 'fastify';
 import type { WebSocket } from 'ws';
+import { runOfflineVoiceCall } from '../application/voice/offline-voice-call.js';
 import {
-  runOfflineVoiceCall,
-  type OfflineVoiceCallEvent,
-} from '../application/voice/offline-voice-call.js';
+  createOfflineVoiceStream,
+  type OfflineVoiceStreamEvent,
+} from '../application/voice/offline-voice-stream.js';
 import type { Pcm16Chunk, RealtimeVoiceProvider } from '../application/voice/realtime-voice.js';
 
 const maxMessageBytes = 4_096;
@@ -20,6 +21,7 @@ type ConnectionState =
 export function registerOfflineVoiceWebSocket(
   server: FastifyInstance,
   createProvider: CreateProvider,
+  createStreamProvider: CreateProvider,
 ) {
   // ws supports closeTimeout, which the pinned @types/ws does not declare yet.
   const options = { maxPayload: maxMessageBytes, perMessageDeflate: false, closeTimeout: 1_000 };
@@ -40,6 +42,12 @@ export function registerOfflineVoiceWebSocket(
       handler: (_request, reply) => reply.callNotFound(),
       wsHandler: (socket) => handleConnection(socket, createProvider),
     });
+    routes.route({
+      method: 'GET',
+      url: '/voice/offline/v2',
+      handler: (_request, reply) => reply.callNotFound(),
+      wsHandler: (socket) => handleStream(socket, createStreamProvider),
+    });
   });
 }
 
@@ -47,7 +55,7 @@ function isPcm(bytes: Uint8Array) {
   return bytes.length > 0 && bytes.length <= maxMessageBytes && bytes.length % 2 === 0;
 }
 
-function sendEvent(socket: WebSocket, event: OfflineVoiceCallEvent): Promise<void> {
+function sendEvent(socket: WebSocket, event: OfflineVoiceStreamEvent): Promise<void> {
   let payload: Uint8Array | string;
   if (event.type === 'audio') {
     const { bytes, sampleRateHz: rate } = event.chunk;
@@ -133,6 +141,82 @@ function handleConnection(socket: WebSocket, createProvider: CreateProvider) {
         return;
       default:
         fail('invalid-message');
+    }
+  });
+}
+
+function handleStream(socket: WebSocket, createProvider: CreateProvider) {
+  let stream: ReturnType<typeof createOfflineVoiceStream> | undefined;
+  let closed = false;
+  const deadline = setTimeout(() => finish('timeout'), sessionTimeoutMs);
+
+  function dispose() {
+    closed = true;
+    clearTimeout(deadline);
+    const active = stream;
+    stream = undefined;
+    active?.close();
+  }
+
+  function finish(reason: ProtocolError | 'cancelled') {
+    if (closed) return;
+    try {
+      dispose();
+    } catch {
+      reason = 'call-failed';
+    }
+    if (socket.readyState !== socket.OPEN) return;
+    if (reason === 'cancelled') {
+      socket.close(1000, reason);
+      return;
+    }
+    socket.send(JSON.stringify({ type: 'error', code: reason }));
+    socket.close(reason === 'call-failed' ? 1011 : 1008, reason);
+  }
+
+  socket.on('close', () => finish('cancelled'));
+  socket.on('error', () => finish('call-failed'));
+  socket.on('message', (message, binary) => {
+    if (closed) return;
+    if (!Buffer.isBuffer(message)) return finish('invalid-message');
+    try {
+      if (binary) {
+        if (!isPcm(message)) return finish('invalid-message');
+        if (!stream?.sendAudio({ bytes: message, sampleRateHz })) finish('invalid-sequence');
+        return;
+      }
+
+      switch (message.toString()) {
+        case 'start':
+          if (stream) return finish('invalid-sequence');
+          stream = createOfflineVoiceStream(createProvider().openSession(), (event) =>
+            sendEvent(socket, event),
+          );
+          void stream.run().catch(() => finish('call-failed'));
+          return;
+        case 'start-turn':
+          if (!stream?.startTurn()) finish('invalid-sequence');
+          return;
+        case 'end-turn':
+          if (!stream?.endTurn()) finish('invalid-sequence');
+          return;
+        case 'interrupt':
+          if (!stream) return finish('invalid-sequence');
+          void stream
+            .interrupt()
+            .then((accepted) => {
+              if (!accepted) finish('invalid-sequence');
+            })
+            .catch(() => finish('call-failed'));
+          return;
+        case 'close':
+          finish('cancelled');
+          return;
+        default:
+          finish('invalid-message');
+      }
+    } catch {
+      finish('call-failed');
     }
   });
 }
