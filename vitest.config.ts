@@ -17,10 +17,18 @@ export default defineConfig({
   },
   test: {
     allowOnly: false,
-    include: ['packages/conversation/test/**/*.test.ts', 'apps/api/test/**/*.test.ts'],
+    include: [
+      'packages/conversation/test/**/*.test.ts',
+      'apps/api/test/**/*.test.ts',
+      'packages/history-db/test/unit/**/*.test.ts',
+    ],
     coverage: {
       provider: 'v8',
-      include: ['packages/conversation/src/**/*.ts', 'apps/api/src/**/*.ts'],
+      include: [
+        'packages/conversation/src/**/*.ts',
+        'apps/api/src/**/*.ts',
+        'packages/history-db/src/infrastructure/postgres/migrate-command.ts',
+      ],
       exclude: ['apps/api/src/main.ts'],
       reporter: ['text', 'json-summary'],
       thresholds: {

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { promisify } from 'node:util';
 import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -337,4 +340,38 @@ SELECT 1 / 0;`,
   `;
   assert.equal(state.leftover, null);
   assert.equal(state.migrations, last.idx + 1);
+});
+
+test('el CLI protege los diagnósticos y valida antes de abrir un socket IPv6', async (t) => {
+  let connections = 0;
+  const server = createServer((socket) => {
+    connections++;
+    socket.destroy();
+  });
+  server.listen(0, '::1');
+  await once(server, 'listening');
+  t.after(() => promisify(server.close.bind(server))());
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+
+  const local = `postgresql://tester:dato-de-prueba@[::1]:${address.port}/history`;
+  const run = (input: string) =>
+    promisify(execFile)(process.execPath, ['src/infrastructure/postgres/migrate-cli.ts'], {
+      env: { ...process.env, HISTORY_DATABASE_URL: input },
+      timeout: 10_000,
+    });
+
+  await assert.rejects(run(`${local}?ignored=true`), {
+    code: 1,
+    stdout: '',
+    stderr:
+      'Configura HISTORY_DATABASE_URL con usuario, contraseña, base y dirección loopback explícitos.\n',
+  });
+  assert.equal(connections, 0);
+  await assert.rejects(run(local), {
+    code: 1,
+    stdout: '',
+    stderr: 'Falló la migración del historial. Comprueba el servidor local y su registro.\n',
+  });
+  assert.ok(connections > 0);
 });

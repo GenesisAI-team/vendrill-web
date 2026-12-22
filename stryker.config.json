@@ -2,7 +2,8 @@
   "mutate": [
     "packages/conversation/src/**/*.ts",
     "apps/api/src/application/offline-sessions.ts",
-    "apps/api/src/application/voice/offline-voice-call.ts"
+    "apps/api/src/application/voice/offline-voice-call.ts",
+    "packages/history-db/src/infrastructure/postgres/migrate-command.ts"
   ],
   "testRunner": "vitest",
   "plugins": ["@stryker-mutator/vitest-runner"],
