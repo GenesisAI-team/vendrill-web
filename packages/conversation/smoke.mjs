@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import {
+  createCustomerScenario,
   createOfflineSimulation,
   elapsedDurationMs,
   InMemoryCallHistoryRepository,
   startSimulatedCustomerSession,
 } from '@vendrill/conversation';
+import { resolveBusinessSector } from '@vendrill/conversation/business-sector';
 
 assert.equal(elapsedDurationMs(1_000, 2_250), 1_250);
 assert.throws(() => elapsedDurationMs(2_250, 1_000), {
@@ -28,3 +30,10 @@ const result = simulation.run({
 assert.equal(result.status, 'recorded');
 assert.equal(result.sector, 'veterinarias');
 assert.equal(simulation.get('synthetic-smoke').outcome, 'none');
+
+const sector = resolveBusinessSector('Hola, clínica veterinaria.');
+const scenario = createCustomerScenario({ scenarioSeed: 1, sector });
+assert.equal(scenario.sector, 'veterinarias');
+assert.equal(scenario.interest, 2);
+assert.deepEqual(scenario, createCustomerScenario({ scenarioSeed: 1, sector }));
+assert.equal(createCustomerScenario({ scenarioSeed: 1 }).sector, 'generico');
