@@ -245,6 +245,26 @@ describe('createCustomerScenario', () => {
     }
   });
 
+  it.each([
+    [124, 'owner', 'available', 'basic', 'none'],
+    [125, 'owner', 'frozen', 'basic', 'none'],
+    [250, 'operations-lead', 'approval-required', 'basic', 'none'],
+    [375, 'reception', 'no-access', 'basic', 'none'],
+    [500, 'owner', 'available', 'operational', 'negative'],
+    [1_000, 'owner', 'available', 'operational', 'positive'],
+    [1_500, 'owner', 'available', 'advanced', 'positive'],
+  ] as const)(
+    'preserves the original context for seed %i',
+    (scenarioSeed, role, budget, digitalization, previousExperience) => {
+      expect(createCustomerScenario({ scenarioSeed })).toMatchObject({
+        role,
+        budget,
+        digitalization,
+        previousExperience,
+      });
+    },
+  );
+
   it.each(['v3', '', null])('rejects an unsupported scenario version (%s)', (version) => {
     expect(() => createCustomerScenario({ scenarioSeed: 1, version: version as 'v2' })).toThrow(
       new RangeError('Unsupported customer scenario version'),
