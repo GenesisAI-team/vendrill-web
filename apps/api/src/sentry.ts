@@ -53,6 +53,7 @@ export function createObservedServer(
   dsn: string,
   shutdownTimeoutMs: number,
   transport = createHttpsTransport,
+  createStreamProvider?: Parameters<typeof createServer>[2],
 ) {
   // Compare the entire input before giving the SDK any URL to parse.
   if (sentryDsn.exec(dsn)?.[0] !== dsn) throw new Error('Invalid SENTRY_DSN configuration');
@@ -71,13 +72,14 @@ export function createObservedServer(
     transport: (options) => transport(options, shutdown.signal),
   });
 
-  const server = createServer(() => {
+  const reportFailure = () => {
     // Send a fully prepared event so the SDK never merges ambient scope or request data.
     client.sendEvent({
       event_id: randomUUID().replaceAll('-', ''),
       message: 'http_handler_failure',
     });
-  });
+  };
+  const server = createServer(reportFailure, undefined, createStreamProvider);
 
   let flushDeadline = 0;
   server.addHook('preClose', async () => {

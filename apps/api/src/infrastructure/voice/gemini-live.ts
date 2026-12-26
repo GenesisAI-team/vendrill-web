@@ -4,37 +4,60 @@ import type {
   VoiceSession,
   VoiceSessionEvent,
 } from '../../application/voice/realtime-voice.js';
-import { parseServerFrame, setupFrame } from './gemini-live-protocol.js';
+import { maxTurnBytes, maxTurnChunks } from '../../application/voice/offline-voice-stream.js';
+import type { createOfflinePcmOutput } from './gemini-live-pcm.js';
+import { type GeminiUsage, parseServerFrame, setupFrame } from './gemini-live-protocol.js';
 
 export type GeminiTransportEvent =
   | { readonly type: 'message'; readonly text: string }
   | { readonly type: 'error' }
   | { readonly type: 'close' };
 
-/** Ordered text frames over an already-open transport. Each session owns its transport. */
+/** Ordered JSON frames. A transport connecting asynchronously retains only the initial setup. */
 export interface GeminiTransport {
   listen(receive: (event: GeminiTransportEvent) => void): void;
   send(text: string): void;
   close(): void;
 }
 
+interface GeminiLiveOptions {
+  readonly setupTimeoutMs?: number;
+  readonly completeSilentTurns?: boolean;
+  readonly createOutput?: () => ReturnType<typeof createOfflinePcmOutput>;
+  readonly reportUsage?: (usage: GeminiUsage) => void;
+}
+
 export function createGeminiLiveProvider(
   createTransport: () => GeminiTransport,
+  options: GeminiLiveOptions = {},
 ): RealtimeVoiceProvider {
-  return { openSession: () => new GeminiVoiceSession(createTransport) };
+  return { openSession: () => new GeminiVoiceSession(createTransport, options) };
 }
 
 class GeminiVoiceSession implements VoiceSession {
   readonly events = this.readEvents();
 
   private phase: 'setup' | 'ready' | 'closed' = 'setup';
-  private inputOpen = false;
+  private input: 'idle' | 'silent' | 'streaming' = 'idle';
   private outputTurn: 'idle' | 'active' | 'interrupted' = 'idle';
   private transport?: GeminiTransport;
   private pending: VoiceSessionEvent[] = [];
   private wake?: () => void;
+  private setupDeadline?: ReturnType<typeof setTimeout>;
+  private readonly output;
+  private pendingAudioBytes = 0;
 
-  constructor(createTransport: () => GeminiTransport) {
+  constructor(
+    createTransport: () => GeminiTransport,
+    private readonly options: GeminiLiveOptions,
+  ) {
+    this.output = options.createOutput?.();
+    if (options.setupTimeoutMs !== undefined) {
+      this.setupDeadline = setTimeout(
+        () => this.finish('error', 'transport'),
+        options.setupTimeoutMs,
+      );
+    }
     try {
       this.transport = createTransport();
       this.transport.listen((event) => this.receive(event));
@@ -45,15 +68,19 @@ class GeminiVoiceSession implements VoiceSession {
   }
 
   startTurn(): boolean {
-    if (this.phase !== 'ready' || this.inputOpen) return false;
-    this.inputOpen = true;
-    return this.send({ realtimeInput: { activityStart: {} } });
+    if (this.phase !== 'ready' || this.input !== 'idle') return false;
+    if (this.options.completeSilentTurns) {
+      this.input = 'silent';
+      return true;
+    }
+    return this.beginActivity();
   }
 
   sendAudio({ bytes, sampleRateHz }: Pcm16Chunk): boolean {
-    if (this.phase !== 'ready' || !this.inputOpen) return false;
+    if (this.phase !== 'ready' || this.input === 'idle') return false;
     if (bytes.length === 0 || bytes.length % 2 !== 0) return false;
     if (!Number.isSafeInteger(sampleRateHz) || sampleRateHz <= 0) return false;
+    if (this.input === 'silent' && !this.beginActivity()) return false;
     return this.send({
       realtimeInput: {
         audio: {
@@ -65,14 +92,24 @@ class GeminiVoiceSession implements VoiceSession {
   }
 
   endTurn(): boolean {
-    if (this.phase !== 'ready' || !this.inputOpen) return false;
-    this.inputOpen = false;
+    if (this.phase !== 'ready' || this.input === 'idle') return false;
+    const silent = this.input === 'silent';
+    this.input = 'idle';
+    if (silent) {
+      this.enqueue({ type: 'turn-complete' });
+      return true;
+    }
     if (this.outputTurn === 'idle') this.outputTurn = 'active';
     return this.send({ realtimeInput: { activityEnd: {} } });
   }
 
   close(): void {
     this.finish('local');
+  }
+
+  private beginActivity(): boolean {
+    this.input = 'streaming';
+    return this.send({ realtimeInput: { activityStart: {} } });
   }
 
   private send(frame: object): boolean {
@@ -106,8 +143,20 @@ class GeminiVoiceSession implements VoiceSession {
       return;
     }
 
+    if (frame.usage) {
+      try {
+        this.options.reportUsage?.(frame.usage);
+      } catch {
+        // Observability must not affect audio or closure.
+      }
+    }
+    if (frame.goAway) {
+      this.finish('error', 'transport');
+      return;
+    }
     if (this.phase === 'setup') {
       if (frame.ready) {
+        clearTimeout(this.setupDeadline);
         this.phase = 'ready';
         this.enqueue({ type: 'ready' });
       }
@@ -122,10 +171,13 @@ class GeminiVoiceSession implements VoiceSession {
     if (!frame.interrupted && this.outputTurn !== 'interrupted') {
       for (const chunk of frame.audio) {
         this.outputTurn = 'active';
-        this.enqueue({ type: 'audio', chunk });
+        for (const output of this.output?.convert(chunk) ?? [chunk]) {
+          if (!this.enqueueAudio(output)) return;
+        }
       }
     }
     if (frame.turnComplete && this.outputTurn !== 'idle') {
+      this.output?.reset();
       this.outputTurn = 'idle';
       this.enqueue({ type: 'turn-complete' });
     }
@@ -137,6 +189,7 @@ class GeminiVoiceSession implements VoiceSession {
   ): void {
     if (this.phase === 'closed') return;
     this.phase = 'closed';
+    clearTimeout(this.setupDeadline);
     this.discardAudio();
     const transport = this.transport;
     this.transport = undefined;
@@ -152,7 +205,20 @@ class GeminiVoiceSession implements VoiceSession {
     this.enqueue({ type: 'closed', reason });
   }
 
+  private enqueueAudio(chunk: Pcm16Chunk): boolean {
+    const bytes = this.pendingAudioBytes + chunk.bytes.length;
+    if (bytes > maxTurnBytes || this.pending.length >= maxTurnChunks) {
+      this.finish('error', 'protocol');
+      return false;
+    }
+    this.pendingAudioBytes = bytes;
+    this.enqueue({ type: 'audio', chunk });
+    return true;
+  }
+
   private discardAudio(): void {
+    this.output?.reset();
+    this.pendingAudioBytes = 0;
     this.pending = this.pending.filter((event) => event.type !== 'audio');
   }
 
@@ -165,6 +231,7 @@ class GeminiVoiceSession implements VoiceSession {
     while (true) {
       const event = this.pending.shift();
       if (event) {
+        if (event.type === 'audio') this.pendingAudioBytes -= event.chunk.bytes.length;
         yield event;
       } else if (this.phase === 'closed') {
         return;

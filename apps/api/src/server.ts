@@ -14,6 +14,7 @@ export type ReportFailure = (failure: HttpFailure) => void | Promise<void>;
 export function createServer(
   report?: ReportFailure,
   createVoiceProvider?: () => RealtimeVoiceProvider,
+  createStreamProvider = createVoiceProvider ?? createSimulatedVoiceStreamProvider,
 ) {
   const server = Fastify({
     exposeHeadRoutes: false,
@@ -23,7 +24,7 @@ export function createServer(
   registerOfflineVoiceWebSocket(
     server,
     createVoiceProvider ?? createSimulatedVoiceProvider,
-    createVoiceProvider ?? createSimulatedVoiceStreamProvider,
+    createStreamProvider,
   );
   const simulation = createOfflineSimulation(new InMemoryCallHistoryRepository());
   registerSessionRoutes(server, createOfflineSessions(simulation, randomUUID));

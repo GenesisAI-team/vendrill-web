@@ -10,7 +10,7 @@ import {
   type GeminiTransportEvent,
 } from '../../src/infrastructure/voice/gemini-live.js';
 
-function createHarness() {
+function createHarness(options?: Parameters<typeof createGeminiLiveProvider>[1]) {
   const sent: unknown[] = [];
   const listeners: Array<(event: GeminiTransportEvent) => void> = [];
   const emit = (event: GeminiTransportEvent) => {
@@ -22,7 +22,7 @@ function createHarness() {
     close: vi.fn(() => emit({ type: 'close' })),
   };
   const factory = vi.fn(() => transport);
-  const provider: RealtimeVoiceProvider = createGeminiLiveProvider(factory);
+  const provider: RealtimeVoiceProvider = createGeminiLiveProvider(factory, options);
   const frame = (value: unknown) => emit({ type: 'message', text: JSON.stringify(value) });
   const ready = () => frame({ setupComplete: {} });
   const openReady = () => {
@@ -245,6 +245,82 @@ describe('Gemini Live offline', () => {
     expect(harness.sent).toEqual([]);
     expect(await readEvent(session)).toEqual({ type: 'closed', reason: 'remote' });
     expect(await session.events.next()).toMatchObject({ done: true });
+  });
+
+  it('expires setup exactly once and ignores a late acknowledgement', async () => {
+    vi.useFakeTimers();
+    try {
+      const harness = createHarness({ setupTimeoutMs: 100 });
+      const session = harness.provider.openSession();
+      await vi.advanceTimersByTimeAsync(99);
+      expect(harness.transport.close).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      harness.ready();
+      expect(await readEvent(session)).toEqual({ type: 'error', reason: 'transport' });
+      expect(await readEvent(session)).toEqual({ type: 'closed', reason: 'error' });
+      expect(await session.events.next()).toMatchObject({ done: true });
+      expect(harness.transport.close).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['ready', 'close'] as const)('clears the setup deadline on %s', async (event) => {
+    vi.useFakeTimers();
+    try {
+      const harness = createHarness({ setupTimeoutMs: 100 });
+      const session = harness.provider.openSession();
+      if (event === 'ready') harness.ready();
+      else session.close();
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(harness.transport.close).toHaveBeenCalledTimes(event === 'ready' ? 0 : 1);
+      session.close();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('isolates sanitized usage reporting failures from the media stream', async () => {
+    const reportUsage = vi.fn(() => {
+      throw new Error('Logger failed');
+    });
+    const harness = createHarness({ reportUsage });
+    const session = harness.openReady();
+    expect(await readEvent(session)).toEqual({ type: 'ready' });
+    harness.frame({
+      usageMetadata: {
+        promptTokenCount: 0,
+        responseTokenCount: -1,
+        thoughtsTokenCount: 3.5,
+        totalTokenCount: '8',
+        cachedContentTokenCount: 2,
+        unexpected: 'voice data',
+      },
+      serverContent: { modelTurn: { parts: [audioPart()] }, turnComplete: true },
+    });
+    expect(reportUsage.mock.calls).toEqual([[{ promptTokenCount: 0, cachedContentTokenCount: 2 }]]);
+    expect(await readEvent(session)).toEqual(output);
+    expect(await readEvent(session)).toEqual({ type: 'turn-complete' });
+    session.close();
+  });
+
+  it.each(
+    [
+      [audioPart(Buffer.alloc(128 * 1024).toString('base64'))],
+      Array.from({ length: 256 }, () => audioPart()),
+    ].map((parts) => ({ parts })),
+  )('fails a stalled consumer when its PCM queue is full %#', async ({ parts }) => {
+    const harness = createHarness();
+    const session = harness.openReady();
+    expect(await readEvent(session)).toEqual({ type: 'ready' });
+    harness.frame({ serverContent: { modelTurn: { parts } } });
+    // The full queue is allowed. The additional fragment closes the session.
+    expect(harness.transport.close).not.toHaveBeenCalled();
+    harness.frame({ serverContent: { modelTurn: { parts: [audioPart()] } } });
+    expect(await readEvent(session)).toEqual({ type: 'error', reason: 'protocol' });
+    expect(await readEvent(session)).toEqual({ type: 'closed', reason: 'error' });
+    expect(harness.transport.close).toHaveBeenCalledOnce();
   });
 
   it('uses a fresh transport for each session', async () => {

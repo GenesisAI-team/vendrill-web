@@ -38,6 +38,7 @@ export default defineConfig({
         'apps/api/src/application/offline-sessions.ts': core,
         'apps/api/src/application/voice/offline-voice-call.ts': core,
         'apps/api/src/application/voice/offline-voice-stream.ts': core,
+        'apps/api/src/infrastructure/voice/gemini-live-pcm.ts': core,
       },
     },
   },

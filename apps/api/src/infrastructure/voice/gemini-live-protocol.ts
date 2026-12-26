@@ -11,8 +11,20 @@ export const setupFrame = {
   },
 };
 
+const usageFields = [
+  'promptTokenCount',
+  'responseTokenCount',
+  'thoughtsTokenCount',
+  'cachedContentTokenCount',
+  'totalTokenCount',
+] as const;
+
+export type GeminiUsage = Readonly<Partial<Record<(typeof usageFields)[number], number>>>;
+
 interface ServerFrame {
   readonly ready: boolean;
+  readonly goAway: boolean;
+  readonly usage?: GeminiUsage;
   readonly interrupted: boolean;
   readonly turnComplete: boolean;
   readonly audio: readonly Pcm16Chunk[];
@@ -55,14 +67,31 @@ function pcmParts(modelTurn: unknown): Pcm16Chunk[] {
   return audio;
 }
 
+function parseUsage(value: unknown): GeminiUsage | undefined {
+  if (value === undefined) return undefined;
+  const metadata = object(value);
+  const usage: Partial<Record<(typeof usageFields)[number], number>> = {};
+  for (const field of usageFields) {
+    const count = metadata[field];
+    if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0)
+      usage[field] = count;
+  }
+  return Object.keys(usage).length ? usage : undefined;
+}
+
 export function parseServerFrame(text: string): ServerFrame {
-  const { setupComplete, serverContent } = object(JSON.parse(text) as unknown);
+  const { setupComplete, serverContent, usageMetadata, goAway, error } = object(
+    JSON.parse(text) as unknown,
+  );
+  if (error !== undefined) throw new TypeError('Live API rejected the request');
   if (setupComplete !== undefined) object(setupComplete);
 
   const content = serverContent === undefined ? {} : object(serverContent);
   const interrupted = flag(content.interrupted);
   return {
     ready: setupComplete !== undefined,
+    goAway: goAway !== undefined,
+    usage: parseUsage(usageMetadata),
     interrupted,
     turnComplete: flag(content.turnComplete),
     audio: interrupted || content.modelTurn === undefined ? [] : pcmParts(content.modelTurn),
