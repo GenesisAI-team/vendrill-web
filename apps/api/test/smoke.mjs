@@ -201,6 +201,25 @@ test('the compiled entry streams two fragmented turns over one WebSocket', async
   assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
 });
 
+test('the compiled entry fails closed without a key for the enabled voice stream', async (context) => {
+  const runtime = launch(context, main, { VOICE_STREAM_BACKEND: 'gemini-live' });
+  assert.deepEqual(await runtime.finished(), { code: 1, signal: null });
+  assert.equal(runtime.state.stdout, '');
+  assert.equal(runtime.state.stderr, 'API startup failed\n');
+});
+
+test('the compiled entry can start with voice enabled without connecting upstream', async (context) => {
+  const runtime = launch(context, main, {
+    VOICE_STREAM_BACKEND: 'gemini-live',
+    GEMINI_API_KEY: 'synthetic-key-for-no-connection-smoke',
+  });
+  const port = await runtime.port();
+  assert.equal((await request(port)).body, '{"status":"ok"}');
+  assert.ok(runtime.child.kill('SIGTERM'));
+  assert.deepEqual(await runtime.finished(), { code: 0, signal: null });
+  assert.equal(runtime.state.stderr, '');
+});
+
 test('the compiled entry rejects an unsafe Sentry destination without printing it', async (context) => {
   const runtime = launch(context, main, {
     SENTRY_DSN: 'https://0123456789abcdef0123456789abcdef@synthetic.invalid/42',
