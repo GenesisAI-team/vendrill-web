@@ -45,3 +45,26 @@ JS
 El adaptador WebSocket convierte los mensajes al contrato del [caso de uso de voz](offline-voice-call.md), que abre y cierra su sesión a través de `RealtimeVoiceProvider`. La composición de Fastify usa el simulador en memoria. Fastify 5 integra el servidor WebSocket mediante `@fastify/websocket@11.3.8`. El build usa `@types/ws@8.18.2`, y el lockfile fija `ws@8.23.4`.
 
 Esta ruta es para PCM sintético local. La prueba de proceso compilado y las pruebas Fastify sobre sockets reales se ejecutan mediante `pnpm verify`. La implementación abre una sesión por turno aceptado y descarta su audio al finalizar. La captura y reproducción en dispositivos, los turnos múltiples, el control de interrupción desde el cliente, la autenticación para exposición externa y la integración con proveedores corresponden a otros alcances.
+
+## GEN-128 · Varios turnos por WebSocket v2
+
+La ruta `ws://127.0.0.1:<puerto>/voice/offline/v2` usa el mismo handshake que v1. V1 mantiene su cierre automático tras un único turno. El inicio de v2 adquiere una sola `VoiceSession` para la conexión. Un consumidor espera la disponibilidad de esa sesión y mantiene la lectura durante todos los turnos.
+
+| Dirección          | Mensaje                    | Contrato                                                                                      |
+| ------------------ | -------------------------- | --------------------------------------------------------------------------------------------- |
+| Cliente → servidor | Texto `start`              | Abre la llamada. Enviar una sola vez.                                                         |
+| Servidor → cliente | `{"type":"ready"}`         | La sesión está lista. Esperar este evento antes del primer turno.                             |
+| Cliente → servidor | Texto `start-turn`         | Abre la entrada de un turno. Esperar `turn-complete` del turno anterior.                      |
+| Cliente → servidor | Binario PCM                | De cero a varios fragmentos por turno, en el formato de v1 y en orden de envío.               |
+| Cliente → servidor | Texto `end-turn`           | Termina la entrada. Un turno sin fragmentos representa silencio y también completa.           |
+| Servidor → cliente | Binario PCM                | El proveedor simulado devuelve cada fragmento en orden una vez terminada la entrada.          |
+| Cliente → servidor | Texto `interrupt`          | Interrumpe el turno activo. Durante la entrada también la da por terminada.                   |
+| Servidor → cliente | `{"type":"interrupted"}`   | Descarta PCM pendiente en el cliente y suprime entregas posteriores del turno en el servidor. |
+| Servidor → cliente | `{"type":"turn-complete"}` | Cierra el turno, incluido uno interrumpido, y permite iniciar el siguiente.                   |
+| Cliente → servidor | Texto `close`              | Cuelga la llamada. Cierre WebSocket `1000` con motivo `cancelled`.                            |
+
+El cliente puede enviar `start-turn`, sus fragmentos PCM y `end-turn` consecutivamente. Un PCM binario tiene entre 2 y 4096 bytes y longitud par. Cada turno acepta como máximo 256 fragmentos y 128 KiB en cada dirección. El límite de entrada se aplica antes de pasar el fragmento al puerto. V2 cierra con `invalid-sequence` si la entrada excede el límite. Un exceso en la salida produce `call-failed`. El transporte conserva el máximo de 4096 bytes por mensaje y rechaza mensajes mayores con `1009`. Los demás códigos, el plazo total de 15 segundos desde el upgrade y el segundo para confirmar el cierre se comparten con v1. Las conexiones mantienen su estado por separado y el cierre del servidor cancela las activas.
+
+El runtime pasa los fragmentos de entrada al puerto sin una cola propia. El simulador conserva una copia acotada del turno para devolverla después del fin de entrada y la libera al drenar o cerrar. En salida, el consumidor espera el callback de envío del socket antes de pedir el siguiente evento PCM al puerto. Ese callback indica entrega al transporte. El protocolo carece de confirmación de reproducción. Tras una interrupción puede haber audio ya en tránsito o en el búfer del cliente, que debe descartarlo cuando reciba el aviso. El puerto actual carece de un comando de interrupción de salida, así que el runtime suprime la entrega restante y espera el fin del turno para conservar la misma sesión.
+
+El arnés local usa Node 24, datos sintéticos y loopback. `pnpm build && pnpm smoke:api` arranca el ejecutable compilado en puerto efímero, intercambia dos turnos fragmentados en un solo socket, comprueba los eventos y cierra proceso y socket. `pnpm exec vitest run apps/api/test/voice` añade concurrencia, silencio, interrupción, timeout, fallos y liberación de sesiones. El modo es fijo y no requiere variables nuevas. La reproducción, la captura en dispositivos, la exposición externa, la transcripción y la integración con un proveedor de red quedan fuera de este piloto.

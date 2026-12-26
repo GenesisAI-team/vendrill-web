@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VoiceSession } from '../../src/application/voice/realtime-voice.js';
+import { createSimulatedVoiceStreamProvider } from '../../src/infrastructure/voice/simulated-voice-stream.js';
 import { createServer } from '../../src/server.js';
 import { deferred } from '../fixtures/deferred.js';
 
 const route = '/voice/offline/v1';
 const pcm = Uint8Array.of(0x10, 0x00, 0xf0, 0xff);
-const ready = { type: 'ready' };
+const ready = { type: 'ready' } as const;
 const complete = { type: 'turn-complete' };
 
 let server: ReturnType<typeof createServer> | undefined;
@@ -20,8 +21,8 @@ async function listen(instance = createServer()) {
   return server.listen({ host: '127.0.0.1', port: 0 });
 }
 
-async function connect(address: string) {
-  const socket = new WebSocket(address.replace(/^http:/, 'ws:') + route);
+async function connect(address: string, path = route) {
+  const socket = new WebSocket(address.replace(/^http:/, 'ws:') + path);
   socket.binaryType = 'arraybuffer';
   const received: unknown[] = [];
   socket.addEventListener('message', ({ data }) => {
@@ -226,5 +227,204 @@ describe('offline voice WebSocket over loopback', () => {
 
     expect(first.received).toEqual([ready, pcm, complete]);
     expect(second.received).toEqual([ready, otherPcm, complete]);
+  });
+});
+
+describe('offline multiturn voice over loopback', () => {
+  const multiturnRoute = '/voice/offline/v2';
+
+  it('streams ordered fragments and a silent turn before hanging up the same call', async () => {
+    const client = await connect(await listen(), multiturnRoute);
+    const second = Uint8Array.of(0x20, 0x00);
+    client.socket.send('start');
+    await vi.waitFor(() => expect(client.received).toEqual([ready]));
+
+    client.socket.send('start-turn');
+    client.socket.send(pcm);
+    client.socket.send(second);
+    client.socket.send('end-turn');
+    await vi.waitFor(() => expect(client.received).toEqual([ready, pcm, second, complete]));
+
+    client.socket.send('start-turn');
+    client.socket.send('end-turn');
+    await vi.waitFor(() =>
+      expect(client.received).toEqual([ready, pcm, second, complete, complete]),
+    );
+
+    client.socket.send('close');
+    expect(await client.closed).toMatchObject({ code: 1000, reason: 'cancelled' });
+  });
+
+  it('discards the interrupted turn output and accepts another turn', async () => {
+    const client = await connect(await listen(), multiturnRoute);
+    client.socket.send('start');
+    await vi.waitFor(() => expect(client.received).toEqual([ready]));
+
+    client.socket.send('start-turn');
+    client.socket.send(pcm);
+    client.socket.send('interrupt');
+    const interrupted = [ready, { type: 'interrupted' }, complete];
+    await vi.waitFor(() => expect(client.received).toEqual(interrupted));
+
+    client.socket.send('start-turn');
+    client.socket.send(pcm);
+    client.socket.send('end-turn');
+    await vi.waitFor(() => expect(client.received).toEqual([...interrupted, pcm, complete]));
+    client.socket.send('close');
+    expect(await client.closed).toMatchObject({ code: 1000 });
+  });
+  it('uses one session per connection while two clients alternate turns', async () => {
+    const sessions: VoiceSession[] = [];
+    const openSession = vi.fn(() => {
+      const session = createSimulatedVoiceStreamProvider().openSession();
+      vi.spyOn(session, 'close');
+      sessions.push(session);
+      return session;
+    });
+    const address = await listen(createServer(undefined, () => ({ openSession })));
+    const [one, two] = await Promise.all([
+      connect(address, multiturnRoute),
+      connect(address, multiturnRoute),
+    ]);
+    const other = Uint8Array.of(0x20, 0x00);
+    one.socket.send('start');
+    two.socket.send('start');
+    await vi.waitFor(() => {
+      expect(one.received).toEqual([ready]);
+      expect(two.received).toEqual([ready]);
+    });
+    one.socket.send('start-turn');
+    one.socket.send(pcm);
+    two.socket.send('start-turn');
+    two.socket.send(other);
+    two.socket.send('end-turn');
+    await vi.waitFor(() => expect(two.received).toEqual([ready, other, complete]));
+    expect(one.received).toEqual([ready]);
+
+    one.socket.send('end-turn');
+    await vi.waitFor(() => expect(one.received).toEqual([ready, pcm, complete]));
+    one.socket.send('start-turn');
+    one.socket.send(other);
+    one.socket.send('end-turn');
+    await vi.waitFor(() => expect(one.received).toEqual([ready, pcm, complete, other, complete]));
+    expect(openSession).toHaveBeenCalledTimes(2);
+    expect(sessions[0]).not.toBe(sessions[1]);
+    expect(sessions.every((session) => vi.mocked(session.close).mock.calls.length === 0)).toBe(
+      true,
+    );
+    one.socket.send('close');
+    two.socket.close(1000);
+    await Promise.all([one.closed, two.closed]);
+    await vi.waitFor(() => {
+      for (const session of sessions) expect(session.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it.each([
+    ['start-turn', 'invalid-sequence'],
+    ['end-turn', 'invalid-sequence'],
+    ['interrupt', 'invalid-sequence'],
+    [pcm, 'invalid-sequence'],
+    [Uint8Array.of(1), 'invalid-message'],
+    ['start ', 'invalid-message'],
+  ] as const)('rejects invalid initial message %s', async (message, code) => {
+    const openSession = vi.fn();
+    const client = await connect(
+      await listen(createServer(undefined, () => ({ openSession }))),
+      multiturnRoute,
+    );
+    client.socket.send(message);
+    expect(await client.closed).toMatchObject({ code: 1008, reason: code });
+    expect(client.received).toEqual([{ type: 'error', code }]);
+    expect(openSession).not.toHaveBeenCalled();
+  });
+
+  it.each(['start', 'end-turn', 'interrupt'] as const)(
+    'rejects out-of-order %s',
+    async (command) => {
+      const client = await connect(await listen(), multiturnRoute);
+      client.socket.send('start');
+      await vi.waitFor(() => expect(client.received).toEqual([ready]));
+      client.socket.send(command);
+      expect(await client.closed).toMatchObject({ code: 1008, reason: 'invalid-sequence' });
+    },
+  );
+
+  it.each(['timeout', 'wire-close', 'shutdown', 'oversized'] as const)(
+    'releases the waiting provider once on %s',
+    async (operation) => {
+      if (operation === 'timeout') vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const session = createSimulatedVoiceStreamProvider().openSession();
+      vi.spyOn(session, 'close');
+      const instance = createServer(undefined, () => ({ openSession: () => session }));
+      const client = await connect(await listen(instance), multiturnRoute);
+      client.socket.send('start');
+      await vi.waitFor(() => expect(client.received).toEqual([ready]));
+      if (operation === 'timeout') await vi.advanceTimersByTimeAsync(15_000);
+      if (operation === 'wire-close') client.socket.close(1000);
+      if (operation === 'shutdown') await instance.close();
+      if (operation === 'oversized') client.socket.send(new Uint8Array(4097));
+      const event = await client.closed;
+      await vi.waitFor(() => expect(session.close).toHaveBeenCalledTimes(1));
+      const codes = { timeout: 1008, 'wire-close': 1000, shutdown: 1006, oversized: 1009 };
+      expect(event.code).toBe(codes[operation]);
+      expect(client.received).toEqual(
+        operation === 'timeout' ? [ready, { type: 'error', code: 'timeout' }] : [ready],
+      );
+    },
+  );
+
+  it('sanitizes failure while opening the provider or when it throws during teardown', async () => {
+    const session = createSimulatedVoiceStreamProvider().openSession();
+    const close = session.close;
+    const closeSpy = vi.spyOn(session, 'close').mockImplementation(() => {
+      close();
+      throw new Error('simulated provider details');
+    });
+    const createProvider = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new Error('simulated transport details');
+      })
+      .mockReturnValueOnce({ openSession: () => session });
+    const address = await listen(createServer(undefined, createProvider));
+
+    const failing = await connect(address, multiturnRoute);
+    failing.socket.send('start');
+    expect(await failing.closed).toMatchObject({ code: 1011, reason: 'call-failed' });
+    expect(failing.received).toEqual([{ type: 'error', code: 'call-failed' }]);
+
+    const closing = await connect(address, multiturnRoute);
+    closing.socket.send('start');
+    await vi.waitFor(() => expect(closing.received).toEqual([ready]));
+    closing.socket.send('close');
+    expect(await closing.closed).toMatchObject({ code: 1011, reason: 'call-failed' });
+    expect(closing.received).toEqual([ready, { type: 'error', code: 'call-failed' }]);
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('sanitizes a transport error while producing a turn', async () => {
+    const submitted = deferred<void>();
+    async function* events(): VoiceSession['events'] {
+      yield ready;
+      await submitted.promise;
+      yield { type: 'error', reason: 'transport' };
+    }
+    const session = voiceSession(events());
+    session.endTurn = () => {
+      submitted.resolve();
+      return true;
+    };
+    const client = await connect(
+      await listen(createServer(undefined, () => ({ openSession: () => session }))),
+      multiturnRoute,
+    );
+    client.socket.send('start');
+    await vi.waitFor(() => expect(client.received).toEqual([ready]));
+    client.socket.send('start-turn');
+    client.socket.send('end-turn');
+    expect(await client.closed).toMatchObject({ code: 1011, reason: 'call-failed' });
+    expect(client.received).toEqual([ready, { type: 'error', code: 'call-failed' }]);
+    expect(session.close).toHaveBeenCalledTimes(1);
   });
 });
