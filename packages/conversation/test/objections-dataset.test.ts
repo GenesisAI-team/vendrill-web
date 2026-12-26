@@ -32,24 +32,24 @@ const dataset = JSON.parse(datasetSource) as {
   objections: { id: string; family: string; text: string }[];
 };
 
-it('uses the version 4 dataset format', () => {
-  expect(dataset).toStrictEqual({ version: 4, objections: expect.any(Array) });
+it('uses the version 5 dataset format', () => {
+  expect(dataset).toStrictEqual({ version: 5, objections: expect.any(Array) });
 });
 
-it('contains 180 objections, nine per approved family', () => {
-  expect(dataset.objections).toHaveLength(180);
+it('contains 240 objections, twelve per approved family', () => {
+  expect(dataset.objections).toHaveLength(240);
   expect(dataset.objections.map(({ family }) => family).sort()).toEqual(
-    approvedFamilies.flatMap((family) => Array.from({ length: 9 }, () => family)).sort(),
+    approvedFamilies.flatMap((family) => Array.from({ length: 12 }, () => family)).sort(),
   );
 });
 
-it('preserves the first 120 records byte for byte', () => {
-  // Hash the original JSON records, excluding the version and the separator before obj-0121.
-  const edition3Records = datasetSource.match(
-    /^ {2}"objections": \[\n([\s\S]*?^ {6}"id": "obj-0120",\n[\s\S]*?^ {4}\})/m,
+it('preserves the first 180 records byte for byte', () => {
+  // Hash the original JSON records, excluding the version and the separator before obj-0181.
+  const edition4Records = datasetSource.match(
+    /^ {2}"objections": \[\n([\s\S]*?^ {6}"id": "obj-0180",\n[\s\S]*?^ {4}\})/m,
   )?.[1];
-  expect(edition3Records && createHash('sha256').update(edition3Records).digest('hex')).toBe(
-    '74c46caaea4966325f1c5ccd6e527cba216491367242bae930e6b05c1f53ece4',
+  expect(edition4Records && createHash('sha256').update(edition4Records).digest('hex')).toBe(
+    'a984ed477c18395b8d8375d5c9e1a7be1299f63fed7faea0a28822dffde3d94f',
   );
 });
 
