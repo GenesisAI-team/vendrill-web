@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "objections": [
     {
       "id": "obj-0001",
@@ -1200,6 +1200,306 @@
       "id": "obj-0240",
       "family": "rechazo-definitivo",
       "text": "La academia solo examina a quienes ya están matriculados. Rechazamos definitivamente la campaña de SEO para captar candidatos que buscan examinarse por libre. Cerrad la oferta y no volváis a contactar por ella."
+    },
+    {
+      "id": "obj-0241",
+      "family": "falta-de-tiempo",
+      "text": "Estoy cerrando las matrículas de septiembre y cada alta la revisamos en persona; no puedo parar ahora para ver una demo del portal."
+    },
+    {
+      "id": "obj-0242",
+      "family": "falta-de-tiempo",
+      "text": "Entre recoger las prendas y preparar los arreglos, no me queda margen esta semana para configurar los avisos automáticos de la tintorería."
+    },
+    {
+      "id": "obj-0243",
+      "family": "falta-de-tiempo",
+      "text": "Tengo las visitas de los pisos seguidas hasta la tarde. No voy a sacar ahora los datos para que reviséis el SEO de la inmobiliaria."
+    },
+    {
+      "id": "obj-0244",
+      "family": "falta-de-interes",
+      "text": "El obrador vende por recomendación y ya tiene los encargos completos; no queremos una web para captar más pedidos."
+    },
+    {
+      "id": "obj-0245",
+      "family": "falta-de-interes",
+      "text": "No nos hace falta que una IA redacte las fichas de las plantas: preferimos explicar cada especie cuando el cliente viene al vivero."
+    },
+    {
+      "id": "obj-0246",
+      "family": "falta-de-interes",
+      "text": "La clínica de podología no quiere automatizar los recordatorios; confirmamos las citas al final de cada consulta y nos funciona así."
+    },
+    {
+      "id": "obj-0247",
+      "family": "presupuesto",
+      "text": "La comunidad acaba de aprobar la reparación del ascensor. La nueva web para reservar la pista se queda fuera del presupuesto de este año."
+    },
+    {
+      "id": "obj-0248",
+      "family": "presupuesto",
+      "text": "En la residencia de mayores, la partida de este año ya incorpora la subida salarial acordada para las auxiliares. No hay margen para sumar la automatización de turnos, así que no la vamos a contratar este ejercicio."
+    },
+    {
+      "id": "obj-0249",
+      "family": "presupuesto",
+      "text": "La cámara de frío del pescadero necesita revisión y ese gasto se lleva la partida disponible; no podemos contratar ahora el servicio de SEO local."
+    },
+    {
+      "id": "obj-0250",
+      "family": "autoridad",
+      "text": "Yo organizo las actividades del centro cívico, pero para contratar una web de inscripciones tiene que dar el visto bueno el ayuntamiento."
+    },
+    {
+      "id": "obj-0251",
+      "family": "autoridad",
+      "text": "Puedo cambiar los textos del catálogo de la tienda de cerámica. La inversión en IA la decide mi hermana, que lleva las cuentas."
+    },
+    {
+      "id": "obj-0252",
+      "family": "autoridad",
+      "text": "La clínica comparte recepción con otros profesionales; no puedo autorizar que se conecte un sistema de citas sin consultarlo con los demás titulares."
+    },
+    {
+      "id": "obj-0253",
+      "family": "proveedor-existente",
+      "text": "El sistema de reservas del albergue ya incluye la página de disponibilidad y el proveedor nos mantiene también el posicionamiento."
+    },
+    {
+      "id": "obj-0254",
+      "family": "proveedor-existente",
+      "text": "La empresa que nos lleva la nómina de la cooperativa está preparando los avisos automáticos de turnos; no vamos a contratar otro equipo para lo mismo."
+    },
+    {
+      "id": "obj-0255",
+      "family": "proveedor-existente",
+      "text": "El molino tiene con su proveedor actual una herramienta de IA para clasificar las incidencias de producción. La acabamos de renovar."
+    },
+    {
+      "id": "obj-0256",
+      "family": "desconfianza",
+      "text": "Para revisar el SEO me pides acceso de administrador a la ficha del alojamiento. No os conozco y no voy a dar permisos por teléfono."
+    },
+    {
+      "id": "obj-0257",
+      "family": "desconfianza",
+      "text": "La propuesta de automatizar pagos me ha llegado después de una llamada que parecía de soporte. No voy a pasaros los datos de facturación."
+    },
+    {
+      "id": "obj-0258",
+      "family": "desconfianza",
+      "text": "No me cuadra que la IA necesite el historial de pacientes para contestar preguntas generales. No compartiré esos datos con una empresa que no conozco."
+    },
+    {
+      "id": "obj-0259",
+      "family": "experiencias-negativas",
+      "text": "La última web de la escuela de música duplicó las inscripciones de los hermanos y cobramos dos veces a varias familias. No quiero repetir el cambio."
+    },
+    {
+      "id": "obj-0260",
+      "family": "experiencias-negativas",
+      "text": "Probamos avisos automáticos en la residencia y salían con el nombre del familiar equivocado. Hasta que no sepamos cómo evitarlo, no seguimos."
+    },
+    {
+      "id": "obj-0261",
+      "family": "experiencias-negativas",
+      "text": "Una agencia anterior prometió mejorar el SEO de la casa rural y borró páginas que traían reservas de grupos. No me fío de otro rediseño."
+    },
+    {
+      "id": "obj-0262",
+      "family": "prioridades",
+      "text": "Ahora estamos trasladando el almacén de material ortopédico. Primero tenemos que localizar las existencias antes de plantearnos otra plataforma."
+    },
+    {
+      "id": "obj-0263",
+      "family": "prioridades",
+      "text": "La asesoría está centrada en presentar los modelos trimestrales. La automatización de documentos se queda para cuando pase la campaña."
+    },
+    {
+      "id": "obj-0264",
+      "family": "prioridades",
+      "text": "En el estudio de arquitectura tenemos que entregar los planos de obra esta semana. No vamos a dedicar tiempo a rehacer la web ahora."
+    },
+    {
+      "id": "obj-0265",
+      "family": "aplazamiento",
+      "text": "La web de venta de entradas nos interesa, pero esperaremos a que el teatro termine la temporada y sepamos qué funciones siguen el año que viene."
+    },
+    {
+      "id": "obj-0266",
+      "family": "aplazamiento",
+      "text": "Cuando cierre la reforma del local de bicicletas, en otoño, podremos revisar si nos compensa automatizar las citas. Ahora no lo vamos a valorar."
+    },
+    {
+      "id": "obj-0267",
+      "family": "aplazamiento",
+      "text": "Prefiero dejar la auditoría SEO para después de la campaña de comuniones; no quiero tocar las páginas de la floristería en pleno pico de pedidos."
+    },
+    {
+      "id": "obj-0268",
+      "family": "competencia",
+      "text": "La plataforma de cursos ya nos permite ofrecer clases en directo y cobrar por módulos; con esa función cubrimos lo que buscábamos en la web."
+    },
+    {
+      "id": "obj-0269",
+      "family": "competencia",
+      "text": "El software de la clínica dental genera recordatorios y huecos de última hora desde la agenda. No veo qué añadiría vuestra automatización."
+    },
+    {
+      "id": "obj-0270",
+      "family": "competencia",
+      "text": "La herramienta que usamos en la editorial agrupa consultas por tema y propone respuestas; para este uso de IA ya tenemos suficiente."
+    },
+    {
+      "id": "obj-0271",
+      "family": "satisfaccion-actual",
+      "text": "Los huéspedes del hostal reservan por teléfono y el cuaderno de recepción no nos ha dado problemas. No quiero cambiar a reservas web."
+    },
+    {
+      "id": "obj-0272",
+      "family": "satisfaccion-actual",
+      "text": "En la academia de baile las familias nos escriben al grupo y el profesor confirma los cambios al terminar la clase. Nos apañamos bien así."
+    },
+    {
+      "id": "obj-0273",
+      "family": "satisfaccion-actual",
+      "text": "La tienda de instrumentos aparece en las búsquedas del barrio y recibe consultas suficientes. No necesitamos otro trabajo de SEO."
+    },
+    {
+      "id": "obj-0274",
+      "family": "desconocimiento-tecnologico",
+      "text": "En la lonja anotamos las entradas de cajas en una pizarra por turno. No sabría cómo pasar ese recuento al panel automático que proponéis."
+    },
+    {
+      "id": "obj-0275",
+      "family": "desconocimiento-tecnologico",
+      "text": "La persona que actualiza la web del club de montaña viene solo dos mañanas al mes. No tenemos a nadie que pueda revisar luego los cambios de IA."
+    },
+    {
+      "id": "obj-0276",
+      "family": "desconocimiento-tecnologico",
+      "text": "La máquina de corte de la encuadernación exporta las órdenes en un formato antiguo; no sabemos cómo conectarlo con vuestra automatización."
+    },
+    {
+      "id": "obj-0277",
+      "family": "rechazo-de-ia",
+      "text": "No quiero que una IA sugiera qué tratamiento ofrecer en la óptica, aunque la recomendación la valide luego una persona."
+    },
+    {
+      "id": "obj-0278",
+      "family": "rechazo-de-ia",
+      "text": "En el despacho de traducción no vamos a usar IA para preparar borradores de contratos; preferimos que cada texto lo trabaje directamente el traductor."
+    },
+    {
+      "id": "obj-0279",
+      "family": "rechazo-de-ia",
+      "text": "No me interesa incorporar IA a las fichas de evaluación del centro de apoyo escolar. No quiero que un sistema automático intervenga en ese trabajo."
+    },
+    {
+      "id": "obj-0280",
+      "family": "rentabilidad",
+      "text": "La web de la empresa de mudanzas tendría que permitir calcular cada trayecto con peajes, plantas y acceso del camión; con pocas solicitudes al mes no recuperamos ese desarrollo."
+    },
+    {
+      "id": "obj-0281",
+      "family": "rentabilidad",
+      "text": "Automatizar el pesaje de las cajas de fruta nos ahorraría unos minutos, pero habría que mantener una báscula conectada en cada puesto. No salen las cuentas."
+    },
+    {
+      "id": "obj-0282",
+      "family": "rentabilidad",
+      "text": "Para el SEO del despacho de mediación habría que crear páginas por municipio y tipo de conflicto; recibimos muy pocos casos fuera de la zona como para que compense."
+    },
+    {
+      "id": "obj-0283",
+      "family": "credibilidad",
+      "text": "En la web del centro de buceo queréis poner que las plazas se confirman al instante, pero dependemos del estado del mar y del patrón. No puedo presentar esa promesa como segura."
+    },
+    {
+      "id": "obj-0284",
+      "family": "credibilidad",
+      "text": "La propuesta de SEO para la consulta de nutrición habla de resultados garantizados. No voy a aceptar una oferta que asegura posiciones concretas en Google."
+    },
+    {
+      "id": "obj-0285",
+      "family": "credibilidad",
+      "text": "La demo de IA resume las averías del taller, pero en la prueba confundió dos referencias de recambio. No me vale una explicación de que “normalmente acierta”."
+    },
+    {
+      "id": "obj-0286",
+      "family": "saturacion-comercial",
+      "text": "Ya nos han llamado varias agencias esta semana para vender webs a la clínica de fisioterapia. No quiero escuchar otra presentación."
+    },
+    {
+      "id": "obj-0287",
+      "family": "saturacion-comercial",
+      "text": "Tengo cuatro correos sobre automatizar la facturación de la distribuidora y no he pedido ninguno. Quitadme de la lista."
+    },
+    {
+      "id": "obj-0288",
+      "family": "saturacion-comercial",
+      "text": "La asociación de vecinos recibe propuestas de SEO cada dos días. No nos mandéis más mensajes comerciales por ese canal."
+    },
+    {
+      "id": "obj-0289",
+      "family": "evasion",
+      "text": "Para la web del taller de costura, manda un presupuesto con las secciones que te parezcan normales. No voy a elegir ninguna ni a fijar una fecha ahora."
+    },
+    {
+      "id": "obj-0290",
+      "family": "evasion",
+      "text": "¿Qué partes de la academia de idiomas quieres automatizar? Pon “las habituales” en la ficha y ya lo miraré si algún día hace falta; no apuntes nada más."
+    },
+    {
+      "id": "obj-0291",
+      "family": "evasion",
+      "text": "En la casa de comidas, decide tú qué páginas del menú habría que posicionar. No te confirmo cambios, pero envíame la propuesta completa."
+    },
+    {
+      "id": "obj-0292",
+      "family": "riesgo-contractual",
+      "text": "En el contrato de la web del centro de escalada, la cuota sigue aunque la instalación cierre por obras. No voy a aceptar pagar durante un cierre que no depende de nosotros."
+    },
+    {
+      "id": "obj-0293",
+      "family": "riesgo-contractual",
+      "text": "La automatización de pedidos de la cooperativa guarda los datos en una plataforma externa, pero el acuerdo no explica cómo se exportan al terminar. No firmo sin saber si podremos recuperarlos."
+    },
+    {
+      "id": "obj-0294",
+      "family": "riesgo-contractual",
+      "text": "El anexo de IA de la clínica veterinaria permite usar las conversaciones para entrenar modelos sin concretar durante cuánto tiempo. Esa condición no me sirve."
+    },
+    {
+      "id": "obj-0295",
+      "family": "necesidades-sectoriales",
+      "text": "En la web de la residencia canina, una reserva puede incluir dos perros con recogidas en días distintos. Necesito que cada animal tenga su propio horario para no entregar uno antes de tiempo."
+    },
+    {
+      "id": "obj-0296",
+      "family": "necesidades-sectoriales",
+      "text": "Para automatizar las órdenes de la carpintería, el aviso tiene que indicar si el mueble lleva barniz al agua o disolvente. Si sale solo el nombre de la estancia, el equipo prepara el acabado incorrecto."
+    },
+    {
+      "id": "obj-0297",
+      "family": "necesidades-sectoriales",
+      "text": "En el SEO del centro de idiomas, las clases para adultos y las de preparación escolar se consultan en fechas distintas. No quiero que el calendario de exámenes aparezca en la página de cursos de verano."
+    },
+    {
+      "id": "obj-0298",
+      "family": "rechazo-definitivo",
+      "text": "La tienda de disfraces ha dejado de alquilar vestuario y no va a retomar ese servicio. Rechazamos definitivamente la web de reservas para alquiler; cerrad la propuesta y no volváis a contactar por ella."
+    },
+    {
+      "id": "obj-0299",
+      "family": "rechazo-definitivo",
+      "text": "El despacho de topografía ha decidido no incorporar IA a sus informes. La oferta queda rechazada de forma definitiva. Retirad nuestros datos de esta campaña y no nos llaméis ni escribáis otra vez."
+    },
+    {
+      "id": "obj-0300",
+      "family": "rechazo-definitivo",
+      "text": "La asociación ya ha descartado contratar el SEO para captar nuevos socios y no reconsiderará la decisión. Cerrad el presupuesto; no queremos más contactos sobre este servicio."
     }
   ]
 }
